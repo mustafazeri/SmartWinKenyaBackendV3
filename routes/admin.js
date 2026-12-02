@@ -841,6 +841,32 @@ await SecurityLog.create({
            const admin = await checkAdmin(req, res);
 
                    if (!admin) return;
+	     const period = req.query.period || "all";
+
+	     let dateFilter = {};
+
+	     if (period === "today") {
+
+		         const start = new Date();
+		         start.setHours(0, 0, 0, 0);
+
+		         dateFilter.createdAt = { $gte: start };
+
+	     } else if (period === "week") {
+
+		         const weekAgo = new Date();
+		         weekAgo.setDate(weekAgo.getDate() - 7);
+
+		         dateFilter.createdAt = { $gte: weekAgo };
+
+	     } else if (period === "month") {
+
+		         const monthAgo = new Date();
+		         monthAgo.setDate(monthAgo.getDate() - 30);
+
+		         dateFilter.createdAt = { $gte: monthAgo };
+
+	     }
 
 
                            const thirtyDaysAgo = new Date();
@@ -1018,10 +1044,11 @@ router.get("/businessAnalytics", async (req, res) => {
 
 				            }
 
-		            const transactions = await OwnerTransaction.find().sort({ createdAt: -1 });
+		            const transactions = await OwnerTransaction.find(dateFilter)
+		        .sort({ createdAt: -1 });
 
 		            const users = await User.find();
-		    const withdrawals = await Withdrawal.find();
+		    const withdrawals = await Withdrawal.find(dateFilter);
 		    let totalDeposits = 0;
 		    let totalWithdrawals = 0;
 		    let totalStakes = 0;
