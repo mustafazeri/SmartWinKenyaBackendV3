@@ -268,6 +268,147 @@ router.post("/withdraw/reject", async (req, res) => {
 
     }
 });
+// Owner Withdraw
+ router.post("/ownerWithdraw", async (req, res) => {
+
+    try {
+
+            const admin = await checkAdmin(req, res);
+
+                     if (!admin) return;
+
+                             const {
+                                        phone,
+                                                    amount,
+                                                                 adminPassword
+                                                                         } = req.body;
+
+                                                                                const correctPassword = "JoramZeri@2026Karumia.";
+
+                                                                                        if (adminPassword !== correctPassword) {
+                                                                                                    return res.json({
+                                                                                                                     success: false,
+                                                                                                                                     message: "Wrong admin password."
+                                                                                                                                                 });
+                                                                                                                                                         }
+
+                                                                                                                                                                const transactions = await OwnerTransaction.find();
+
+	    let totalDeposits = 0;
+	    let totalWithdrawals = 0;
+	    let totalOwnerWithdrawals = 0;
+	    let totalStakes = 0;
+	    let adminAdjustments = 0;
+
+	    transactions.forEach(t => {
+
+		        if (t.type === "Deposit")
+			            totalDeposits += t.amount;
+
+		        if (t.type === "Withdrawal")
+			            totalWithdrawals += t.amount;
+
+		        if (t.type === "Owner Withdrawal")
+			            totalOwnerWithdrawals += t.amount;
+
+		        if (
+				        t.type === "Game Stake" ||
+				        t.type === "Daily Challenge"
+				    )
+			            totalStakes += t.amount;
+
+		        if (t.type === "Admin Coin Adjustment")
+			            adminAdjustments += t.amount;
+
+	    });
+
+	    const availableCash =
+		        totalDeposits +
+		        totalStakes +
+		        adminAdjustments -
+		        totalWithdrawals -
+		        totalOwnerWithdrawals;
+
+	    if (Number(amount) > availableCash) {
+
+		        return res.json({
+				        success: false,
+				        message: "Not enough available business cash."
+				    });
+
+	    }
+               const auth = Buffer.from(
+        process.env.CONSUMER_KEY + ":" +
+        process.env.CONSUMER_SECRET
+	       ).toString("base64");
+
+    const tokenResponse = await axios.get(
+        "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
+        {
+	        headers: {
+		            Authorization: `Basic ${auth}`
+		        }
+	    }
+    );
+
+    const receiverPhone = phone.startsWith("07")
+        ? "254" + phone.substring(1)
+        : phone;
+
+    const b2cResponse = await axios.post(
+        "https://sandbox.safaricom.co.ke/mpesa/b2c/v1/paymentrequest",
+        {
+	        InitiatorName: process.env.INITIATOR_NAME,
+	        SecurityCredential: process.env.SECURITY_CREDENTIAL,
+	        CommandID: "BusinessPayment",
+	        Amount: Number(amount),
+	        PartyA: process.env.BUSINESS_SHORT_CODE,
+	        PartyB: receiverPhone,
+	        Remarks: "Owner Withdrawal",
+	        QueueTimeOutURL: process.env.B2C_TIMEOUT_URL,
+	        ResultURL: process.env.B2C_RESULT_URL,
+	        Occasion: "Owner Withdrawal"
+	    },
+        {
+	        headers: {
+		            Authorization: `Bearer ${tokenResponse.data.access_token}`
+		        }
+	    }
+    );
+
+    console.log("OWNER B2C RESPONSE:", b2cResponse.data);
+
+    if (b2cResponse.data.ResponseCode !== "0") {
+        return res.json({
+	        success: false,
+	        message: "Safaricom rejected the owner withdrawal.",
+	        response: b2cResponse.data
+	    });
+    
+    }
+   await OwnerTransaction.create({
+	       type: "Owner Withdrawal",
+	       username: admin.username,
+	       amount: Number(amount),
+	       description: "Owner withdrew business cash"
+   });
+
+	    res.json({
+		        success: true,
+		        message: "Owner withdrawal request sent to M-Pesa."
+	    });
+    } catch (err) {
+
+                                                                                                                                                                             console.error(err);
+
+                                                                                                                                                                                   res.json({
+                                                                                                                                                                                                success: false,
+                                                                                                                                                                                                            message: "Server error."
+                                                                                                                                                                                                                    });
+
+                                                                                                                                                                                                                      }
+
+                                                                                                                                                                                                                         });
 router.post("/addCoins", async (req, res) => {
 
 	    try{
@@ -680,7 +821,10 @@ await SecurityLog.create({
 
                                                           let totalDeposits = 0;
                                                                    let totalWithdrawals = 0;
-                                                                          let totalStakes = 0;
+                 
+	     let totalOwnerWithdrawals = 0;
+
+	     let totalStakes = 0;
                                                                                    let totalRewards = 0;
 	     let adminAdjustments = 0;
 
@@ -694,7 +838,9 @@ await SecurityLog.create({
 
 
                                                                                                                                   if(t.type === "Withdrawal")
-                                                                                                                                                   totalWithdrawals += t.amount;
+              if(t.type === "Owner Withdrawal")
+												       totalOwnerWithdrawals += t.amount;
+												   totalWithdrawals += t.amount;
 
 
                                                                                                                                                                 if(
@@ -729,15 +875,18 @@ await SecurityLog.create({
                                                                                                                                                                                                                                                                                        totalRewards,
 
                                                                                                                                                                                                                                                                                                     availableCash:
-																												      totalDeposits +
-																												      totalStakes +
-																												      adminAdjustments -
-																												      totalWithdrawals,
-
+		         totalDeposits +
+		         totalStakes +
+		         adminAdjustments -
+		         totalWithdrawals -
+		         totalOwnerWithdrawals,
                                                                                                                                                                                                                                                                                                                               profit:
-																												      totalStakes - totalRewards + adminAdjustments,
+		         totalStakes -
+		         totalRewards +
+		         adminAdjustments -
+		         totalOwnerWithdrawals,
 
-                                                                                                                                                                                                                                                                                                                                                         transactions: visibleTransactions
+		     transactions: visibleTransactions
                                                                                                                                                                                                                                                                                                                                                                    });
 
 
