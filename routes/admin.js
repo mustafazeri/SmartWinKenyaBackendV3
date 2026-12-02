@@ -146,6 +146,7 @@ await OwnerTransaction.create({
 		        message: `Your withdrawal of KSh ${withdrawal.amount} has been approved and is being processed.`,
 		        read: false
 	    });
+
         withdrawal.status = "Completed";
         await withdrawal.save();
 
@@ -205,6 +206,10 @@ router.post("/withdraw/reject", async (req, res) => {
 		        read: false
 	    });
 
+	    res.json({
+		        success: true,
+		        message: "Withdrawal rejected."
+	    });
     } catch (err) {
 
         console.error(err);
