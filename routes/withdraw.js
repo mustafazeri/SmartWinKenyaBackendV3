@@ -86,9 +86,19 @@ router.get("/:username", async (req, res) => {
 
 	    try {
 
-		            const withdrawals = await Withdrawal.find({
-				                username: req.params.username
-				            }).sort({ createdAt: -1 });
+		            const thirtyDaysAgo = new Date();
+
+		    thirtyDaysAgo.setDate(
+			        thirtyDaysAgo.getDate() - 30
+		    );
+
+
+		    const withdrawals = await Withdrawal.find({
+			        username: req.params.username,
+			        createdAt: {
+					        $gte: thirtyDaysAgo
+					    }
+		    }).sort({ createdAt: -1 });
 
 		            res.json({
 				                success: true,
