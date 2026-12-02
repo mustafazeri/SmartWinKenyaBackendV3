@@ -186,21 +186,21 @@ const receiverPhone = withdrawal.phone.startsWith("07")
 				        response: b2cResponse.data
 				    });
 	    }
-	    await OwnerTransaction.create({                               type: "Withdrawal",                               username: withdrawal.username,                    amount: withdrawal.amount,                        description: "M-Pesa Withdrawal"      });
+	    
 	    await Notification.create({
 		        username: withdrawal.username,
-		        title: "Withdrawal Approved",
-		        message: `Your withdrawal of KSh ${withdrawal.amount} has been approved and is being processed.`,
+		        title: "Withdrawal Processing",
+		        message: `Your withdrawal of KSh ${withdrawal.amount} is being processed by M-Pesa.`,
 		        read: false
 	    });
 
-        withdrawal.status = "Completed";
-        await withdrawal.save();
+	    withdrawal.status = "Processing";
+	    await withdrawal.save();
 
-        res.json({
-            success: true,
-            message: "Withdrawal approved."
-        });
+	    res.json({
+		        success: true,
+		        message: "Withdrawal request sent to M-Pesa."
+	    });
 
     } catch (err) {
         console.error(err);
@@ -1056,14 +1056,70 @@ router.get("/securityLog", async (req, res) => {
 // B2C Result Callback
  router.post("/b2c/result", async (req, res) => {
 
-     console.log("B2C RESULT:", JSON.stringify(req.body, null, 2));
+	     console.log("B2C RESULT:", JSON.stringify(req.body, null, 2));
 
-       res.json({
-                 ResultCode: 0,
-                         ResultDesc: "Accepted"
-                            });
+	     try {
 
-                             });
+		             const result = req.body.Result;
+
+		             if (result && result.ResultCode === 0) {
+
+				         console.log("B2C PAYMENT SUCCESS");
+
+				         const withdrawal = await Withdrawal.findOne({
+						         status: "Processing"
+						     }).sort({ createdAt: -1 });
+
+				         if (withdrawal) {
+
+						         withdrawal.status = "Completed";
+						         await withdrawal.save();
+
+						         await Notification.create({
+								             username: withdrawal.username,
+								             title: "Withdrawal Completed",
+								             message: `Your withdrawal of KSh ${withdrawal.amount} has been sent successfully.`,
+								             read: false
+								         });
+
+						     }
+
+			     } else {
+
+				         console.log("B2C PAYMENT FAILED");
+
+				         const withdrawal = await Withdrawal.findOne({
+						         status: "Processing"
+						     }).sort({ createdAt: -1 });
+
+				         if (withdrawal) {
+
+						         withdrawal.status = "Failed";
+						         await withdrawal.save();
+
+						         await Notification.create({
+								             username: withdrawal.username,
+								             title: "Withdrawal Failed",
+								             message: "Your M-Pesa withdrawal could not be completed. Please try again later.",
+								             read: false
+								         });
+
+						     }
+
+			     }
+
+		         } catch (err) {
+
+				         console.error(err);
+
+				     }
+
+	     res.json({
+		             ResultCode: 0,
+		             ResultDesc: "Accepted"
+		         });
+
+ });
 
                             // B2C Timeout Callback
                             router.post("/b2c/timeout", async (req, res) => {
