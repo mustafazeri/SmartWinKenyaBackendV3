@@ -35,6 +35,9 @@ const notificationSchema = new mongoose.Schema({
 }, {
 	    timestamps: true
 });
-
+notificationSchema.index(
+	    { createdAt: 1 },
+	    { expireAfterSeconds: 60 * 60 * 24 * 30 }
+);
 module.exports =
 	mongoose.model("Notification", notificationSchema);

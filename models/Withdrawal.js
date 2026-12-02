@@ -30,5 +30,8 @@ const withdrawalSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
-
+withdrawalSchema.index(
+	    { createdAt: 1 },
+	    { expireAfterSeconds: 60 * 60 * 24 * 30 }
+);
 module.exports = mongoose.model("Withdrawal", withdrawalSchema);

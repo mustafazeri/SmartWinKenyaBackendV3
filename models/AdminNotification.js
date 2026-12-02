@@ -35,7 +35,10 @@ const adminNotificationSchema = new mongoose.Schema({
 }, {
 	    timestamps: true
 });
-
+adminNotificationSchema.index(
+	    { createdAt: 1 },
+	    { expireAfterSeconds: 60 * 60 * 24 * 30 }
+);
 module.exports = mongoose.model(
 	    "AdminNotification",
 	    adminNotificationSchema

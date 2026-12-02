@@ -29,5 +29,8 @@ const paymentSchema = new mongoose.Schema({
 }, {
 	  timestamps: true
 });
-
+paymentSchema.index(
+	    { createdAt: 1 },
+	    { expireAfterSeconds: 60 * 60 * 24 * 30 }
+);
 module.exports = mongoose.model("Payment", paymentSchema);
