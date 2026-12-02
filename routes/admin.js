@@ -74,7 +74,8 @@ router.get("/deposits", async (req, res) => {
 	    const admin = await checkAdmin(req, res);
 
 	    if (!admin) return;
-        const deposits = await Payment.find().sort({ createdAt: -1 });
+        const deposits = await Payment.find(dateFilter)
+	        .sort({ createdAt: -1 });
 
         res.json({
             success: true,
@@ -96,7 +97,7 @@ router.get("/withdrawals", async (req, res) => {
 
 	    if (!admin) return;
         const withdrawals = await Withdrawal.find()
-            .sort({ createdAt: -1 });
+	        .sort({ createdAt: -1 });
 
         res.json({
             success: true,
@@ -861,28 +862,16 @@ await SecurityLog.create({
 
 	     } else if (period === "month") {
 
-		         const monthAgo = new Date();
-		         monthAgo.setDate(monthAgo.getDate() - 30);
+
 
 		         dateFilter.createdAt = { $gte: monthAgo };
 
 	     }
 
 
-                           const thirtyDaysAgo = new Date();
-
-	     thirtyDaysAgo.setDate(
-		         thirtyDaysAgo.getDate() - 30
-	     );
-
-
-	     const transactions = await OwnerTransaction.find({
-		         createdAt: {
-				         $gte: thirtyDaysAgo
-				     }
-	     })
+                           const transactions = await OwnerTransaction.find(dateFilter)
 	     .sort({
-		         createdAt:-1
+		         createdAt: -1
 	     });
 
 
@@ -896,41 +885,37 @@ await SecurityLog.create({
 	     let adminAdjustments = 0;
 
 
-                                                                                           transactions.forEach(t => {
+                                
 
-         if(t.type === "Admin Coin Adjustment")
-												       adminAdjustments += t.amount;
-												   if(t.type === "Deposit")
-                                                                                                                        totalDeposits += t.amount;
+transactions.forEach(t => {
 
+	    if (t.type === "Admin Coin Adjustment")
+		        adminAdjustments += t.amount;
 
-                                                                                                                                  if(t.type === "Withdrawal")
-              if(t.type === "Owner Withdrawal")
-												       totalOwnerWithdrawals += t.amount;
-												   totalWithdrawals += t.amount;
+	    if (t.type === "Deposit")
+		        totalDeposits += t.amount;
 
+	    if (t.type === "Withdrawal")
+		        totalWithdrawals += t.amount;
 
-                                                                                                                                                                if(
-																					    t.type === "Game Stake" ||
-																					    t.type === "Daily Challenge"
-																				)
-													       totalStakes += t.amount;
+	    if (t.type === "Owner Withdrawal")
+		        totalOwnerWithdrawals += t.amount;
 
+	    if (
+		            t.type === "Game Stake" ||
+		            t.type === "Daily Challenge"
+		        )
+		        totalStakes += t.amount;
 
-                                                                                                                                                                                          if(
-																								      t.type === "Reward" ||
-																								      t.type === "Daily Challenge Reward" ||
-																								      t.type === "Game Reward"
-																							  )
-													       totalRewards += t.amount;
-                                                                                                                                                                                                                  });
+	    if (
+		            t.type === "Reward" ||
+		            t.type === "Daily Challenge Reward" ||
+		            t.type === "Game Reward"
+		        )
+		        totalRewards += t.amount;
 
+});
 
-                                                                        const oneMonthAgo = new Date();
-
-	     oneMonthAgo.setDate(
-		         oneMonthAgo.getDate() - 30
-	     );
 
 
 	     const visibleTransactions = transactions.filter(
