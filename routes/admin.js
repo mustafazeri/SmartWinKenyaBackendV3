@@ -393,6 +393,14 @@ router.post("/withdraw/reject", async (req, res) => {
 	       description: "Owner withdrew business cash"
    });
 
+
+	    await Notification.create({
+		        username: admin.username,
+		        title: "Owner Withdrawal Completed",
+		        message: `Owner withdrew KSh ${amount} from business cash.`,
+		        read: false
+	    });
+
 	    res.json({
 		        success: true,
 		        message: "Owner withdrawal request sent to M-Pesa."
@@ -859,9 +867,18 @@ await SecurityLog.create({
                                                                                                                                                                                                                   });
 
 
-                                                                            const visibleTransactions = transactions.filter(
-										        t => t.username !== admin.username
-									    );
+                                                                        const oneMonthAgo = new Date();
+
+	     oneMonthAgo.setDate(
+		         oneMonthAgo.getDate() - 30
+	     );
+
+
+	     const visibleTransactions = transactions.filter(
+		         t =>
+		         new Date(t.createdAt) >= oneMonthAgo &&
+		         t.username !== admin.username
+	     );
 	     res.json({
 
                                                                                                                                                                                                                                       success:true,
