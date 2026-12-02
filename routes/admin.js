@@ -843,9 +843,21 @@ await SecurityLog.create({
                    if (!admin) return;
 
 
-                           const transactions = await OwnerTransaction
-                                        .find()
-                                                    .sort({ createdAt: -1 });
+                           const thirtyDaysAgo = new Date();
+
+	     thirtyDaysAgo.setDate(
+		         thirtyDaysAgo.getDate() - 30
+	     );
+
+
+	     const transactions = await OwnerTransaction.find({
+		         createdAt: {
+				         $gte: thirtyDaysAgo
+				     }
+	     })
+	     .sort({
+		         createdAt:-1
+	     });
 
 
                                                           let totalDeposits = 0;
