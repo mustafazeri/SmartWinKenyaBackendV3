@@ -75,9 +75,19 @@ app.get("/mpesa/history/:username", async (req, res) => {
 
     try {
 
-        const payments = await Payment.find({
-            username: req.params.username
-        }).sort({ createdAt: -1 });
+        const thirtyDaysAgo = new Date();
+
+	    thirtyDaysAgo.setDate(
+		        thirtyDaysAgo.getDate() - 30
+	    );
+
+
+	    const payments = await Payment.find({
+		        username: req.params.username,
+		        createdAt: {
+				        $gte: thirtyDaysAgo
+				    }
+	    }).sort({ createdAt: -1 });
 
         res.json({
             success: true,
