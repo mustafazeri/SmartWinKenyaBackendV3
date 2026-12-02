@@ -395,10 +395,19 @@ router.post("/withdraw/reject", async (req, res) => {
 
 
 	    await Notification.create({
+
 		        username: admin.username,
-		        title: "Owner Withdrawal Completed",
+
+		        title: "Owner Withdrawal",
+
 		        message: `Owner withdrew KSh ${amount} from business cash.`,
+
+		        type: "admin",
+
+		        action: "ownerWallet",
+
 		        read: false
+
 	    });
 
 	    res.json({
