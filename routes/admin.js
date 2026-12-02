@@ -770,14 +770,15 @@ await SecurityLog.create({
                                        .find()
                                                     .sort({createdAt:-1});
 
-
+const visibleTransactions = transactions.filter(
+	    t => t.username !== admin.username
+);
                                                              res.json({
                                                                          success:true,
 
-                                                                                     totalTransactions: transactions.length,
+                                                                                     totalTransactions: visibleTransactions.length,
 
-                                                                                                transactions
-
+								     transactions: visibleTransactions
                                                                                                          });
 
 
