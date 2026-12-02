@@ -932,13 +932,18 @@ await SecurityLog.create({
                    if(!admin) return;
 
 
-                            const transactions = await OwnerTransaction
-                                       .find()
-                                                    .sort({createdAt:-1});
+                            const oneMonthAgo = new Date();
 
-const visibleTransactions = transactions.filter(
-	    t => t.username !== admin.username
-);
+	    oneMonthAgo.setDate(
+		        oneMonthAgo.getDate() - 30
+	    );
+
+
+	    const visibleTransactions = transactions.filter(
+		        t =>
+		        new Date(t.createdAt) >= oneMonthAgo &&
+		        t.username !== admin.username
+	    );
                                                              res.json({
                                                                          success:true,
 
