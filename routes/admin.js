@@ -971,6 +971,7 @@ router.get("/businessAnalytics", async (req, res) => {
 		    let totalWithdrawals = 0;
 		    let totalStakes = 0;
 		    let totalRewards = 0;
+		    let totalOwnerWithdrawals = 0;
 		    let adminAdjustments = 0;
 
 		            const today = new Date();
@@ -985,7 +986,9 @@ router.get("/businessAnalytics", async (req, res) => {
 		            let todayIncome = 0;
 		            let weekIncome = 0;
 		            let monthIncome = 0;
-let todayWithdrawals = 0;
+let todayWithdrawals = 0
+		
+		    let todayOwnerWithdrawals = 0;
 		            let deposits = {};
 
 		            transactions.forEach(t=>{
@@ -996,6 +999,14 @@ let todayWithdrawals = 0;
 
 				    if (t.type === "Withdrawal")
 					        totalWithdrawals += t.amount;
+				    if (
+					        t.type === "Owner Withdrawal" &&
+					        sameDay
+				    ) {
+					        todayOwnerWithdrawals += t.amount;
+				    }
+				    if (t.type === "Owner Withdrawal")
+					        totalOwnerWithdrawals += t.amount;
 
 				    if (
 					        t.type === "Game Stake" ||
@@ -1077,13 +1088,18 @@ let todayWithdrawals = 0;
 			        totalDeposits +
 			        totalStakes +
 			        adminAdjustments -
-			        totalWithdrawals;
+			        totalWithdrawals -
+			        totalOwnerWithdrawals;
 
-		    const lifetimeProfit =
-			        totalStakes +
+		    const profit =
+			        totalStakes -
+			        totalRewards +
 			        adminAdjustments -
-			        totalRewards;
-		          const todayProfit = todayIncome - todayWithdrawals;
+			        totalOwnerWithdrawals;
+		          const todayProfit =
+			        todayIncome -
+			        todayWithdrawals -
+			        todayOwnerWithdrawals;
 
 		    const profitMargin =
 			    todayIncome > 0
