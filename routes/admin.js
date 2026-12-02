@@ -152,7 +152,11 @@ router.post("/withdraw/approve", async (req, res) => {
 
 	    
 	    const securityCredential = process.env.SECURITY_CREDENTIAL;
+const receiverPhone = withdrawal.phone.startsWith("07")
+	        ? "254" + withdrawal.phone.substring(1)
+	        : withdrawal.phone;
 
+	    console.log("B2C RECEIVER:", receiverPhone);
 	    const b2cResponse = await axios.post(
 		
 		        "https://sandbox.safaricom.co.ke/mpesa/b2c/v1/paymentrequest",
@@ -162,7 +166,7 @@ router.post("/withdraw/approve", async (req, res) => {
 				        CommandID: "BusinessPayment",
 				        Amount: withdrawal.amount,
 				        PartyA: process.env.BUSINESS_SHORT_CODE,
-				        PartyB: withdrawal.phone,
+				        PartyB: receiverPhone,
 				        Remarks: "SmartWin Withdrawal",
 				        QueueTimeOutURL: process.env.B2C_TIMEOUT_URL,
 				        ResultURL: process.env.B2C_RESULT_URL,
