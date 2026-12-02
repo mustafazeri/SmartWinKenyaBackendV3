@@ -713,7 +713,10 @@ await SecurityLog.create({
                                                                                                                                                                                                                   });
 
 
-                                                                                                                                                                                                                          res.json({
+                                                                            const visibleTransactions = transactions.filter(
+										        t => t.username !== admin.username
+									    );
+	     res.json({
 
                                                                                                                                                                                                                                       success:true,
 
@@ -734,7 +737,7 @@ await SecurityLog.create({
                                                                                                                                                                                                                                                                                                                               profit:
 																												      totalStakes - totalRewards + adminAdjustments,
 
-                                                                                                                                                                                                                                                                                                                                                         transactions
+                                                                                                                                                                                                                                                                                                                                                         transactions: visibleTransactions
                                                                                                                                                                                                                                                                                                                                                                    });
 
 
