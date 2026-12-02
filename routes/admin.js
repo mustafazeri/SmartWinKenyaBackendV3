@@ -897,7 +897,7 @@ await SecurityLog.create({
 
 	     const visibleTransactions = transactions.filter(
 		         t =>
-		         new Date(t.createdAt) >= oneMonthAgo &&
+		         t.type === "Owner Withdrawal" ||
 		         t.username !== admin.username
 	     );
 	     res.json({
