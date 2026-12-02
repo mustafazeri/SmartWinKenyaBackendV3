@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const axios = require("axios");
 const Notification = require("../models/Notification");
 const GameSession = require("../models/GameSession");
 const SecurityLog =
@@ -133,13 +134,55 @@ router.post("/withdraw/approve", async (req, res) => {
 				        success: false,
 				        message: "This withdrawal has already been approved."
 				    });
+	    
 	    }
-await OwnerTransaction.create({
-	    type: "Withdrawal",
-	    username: withdrawal.username,
-	    amount: withdrawal.amount,
-	    description: "M-Pesa Withdrawal"
-});
+	    const auth = Buffer.from(
+		        process.env.CONSUMER_KEY + ":" +
+		        process.env.CONSUMER_SECRET
+	    ).toString("base64");
+
+	    const tokenResponse = await axios.get(
+		        "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
+		        {
+				        headers: {
+						            Authorization: `Basic ${auth}`
+						        }
+				    }
+	    );
+
+	    
+	    const securityCredential = process.env.SECURITY_CREDENTIAL;
+
+	    const b2cResponse = await axios.post(
+		
+		        "https://sandbox.safaricom.co.ke/mpesa/b2c/v1/paymentrequest",
+		        {
+				        InitiatorName: process.env.INITIATOR_NAME,
+				        SecurityCredential: securityCredential,
+				        CommandID: "BusinessPayment",
+				        Amount: withdrawal.amount,
+				        PartyA: process.env.BUSINESS_SHORT_CODE,
+				        PartyB: withdrawal.phone,
+				        Remarks: "SmartWin Withdrawal",
+				        QueueTimeOutURL: process.env.B2C_TIMEOUT_URL,
+				        ResultURL: process.env.B2C_RESULT_URL,
+				        Occasion: "Withdrawal"
+				    },
+		        {
+				        headers: {
+						            Authorization: `Bearer ${tokenResponse.data.access_token}`
+						        }
+				    }
+	    );
+	    console.log("B2C RESPONSE:", b2cResponse.data);
+	    if (b2cResponse.data.ResponseCode !== "0") {
+		        return res.json({
+				        success: false,
+				        message: "Safaricom rejected the B2C payment.",
+				        response: b2cResponse.data
+				    });
+	    }
+	    await OwnerTransaction.create({                               type: "Withdrawal",                               username: withdrawal.username,                    amount: withdrawal.amount,                        description: "M-Pesa Withdrawal"      });
 	    await Notification.create({
 		        username: withdrawal.username,
 		        title: "Withdrawal Approved",
@@ -1006,5 +1049,27 @@ router.get("/securityLog", async (req, res) => {
                                                                                                                                                                             });
                                                                                                                                                                                }
                                                                                                                                                                                });
+// B2C Result Callback
+ router.post("/b2c/result", async (req, res) => {
 
+     console.log("B2C RESULT:", JSON.stringify(req.body, null, 2));
+
+       res.json({
+                 ResultCode: 0,
+                         ResultDesc: "Accepted"
+                            });
+
+                             });
+
+                            // B2C Timeout Callback
+                            router.post("/b2c/timeout", async (req, res) => {
+
+                                 console.log("B2C TIMEOUT:", JSON.stringify(req.body, null, 2));
+
+                                    res.json({
+                                            ResultCode: 0,
+                                                    ResultDesc: "Accepted"
+                                                        });
+
+                                                         });
 module.exports = router;
