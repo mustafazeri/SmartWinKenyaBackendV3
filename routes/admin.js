@@ -287,11 +287,19 @@ router.post("/withdraw/reject", async (req, res) => {
                                                                                 const correctPassword = "JoramZeri@2026Karumia.";
 
                                                                                         if (adminPassword !== correctPassword) {
-                                                                                                    return res.json({
-                                                                                                                     success: false,
-                                                                                                                                     message: "Wrong admin password."
-                                                                                                                                                 });
-                                                                                                                                                         }
+
+												    await SecurityLog.create({
+													            username: admin.username,
+													            event: "Wrong Admin Password",
+													            description: "An incorrect admin password was entered while attempting an owner withdrawal."
+													        });
+
+												    return res.json({
+													            success: false,
+													            message: "Wrong admin password."
+													        });
+
+											}
 
                                                                                                                                                                 const transactions = await OwnerTransaction.find();
 
@@ -496,9 +504,9 @@ router.post("/addCoins", async (req, res) => {
 		                                                                                                                                                                                                          await user.save();
 		    
 		      await SecurityLog.create({
-			          username,
+			          username: admin.username,
 			          event: "Admin Coin Addition",
-			          description: `Admin added ${coins} coins to ${username}.`
+			          description: `Added ${coins} coins to ${user.username}.`
 		      });
 								       await OwnerTransaction.create({
 		    
@@ -632,7 +640,7 @@ router.post("/addCoins", async (req, res) => {
                     if (adminPassword !== correctPassword) {
 
 			        await SecurityLog.create({
-					        username,
+					        username: admin.username,
 					        event: "Wrong Admin Password",
 					        description: "An incorrect admin password was entered while attempting to remove coins."
 					    });
@@ -666,6 +674,11 @@ router.post("/addCoins", async (req, res) => {
 
 													             user.coins -= Number(coins);
 													             await user.save();
+									await SecurityLog.create({
+										    username: admin.username,
+										    event: "Admin Coin Removal",
+										    description: `Removed ${coins} coins from ${user.username}.`
+									});
 await SecurityLog.create({
 	    username,
 	    event: "Admin Coin Removal",
