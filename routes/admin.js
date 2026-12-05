@@ -394,7 +394,13 @@ router.post("/withdraw/reject", async (req, res) => {
 	       description: "Owner withdrew business cash"
    });
 
-await AdminNotification.create({
+	    await SecurityLog.create({
+		        username: admin.username,
+		        event: "Owner Withdrawal",
+		        description: `Owner withdrew KSh ${amount} from business cash.`
+	    });
+
+	    await AdminNotification.create({
 
 	    title: "💸 Owner Withdrawal",
 
@@ -489,9 +495,14 @@ router.post("/addCoins", async (req, res) => {
 		    
 		                                                                                                                                                                                                          await user.save();
 		    
-		                                                                                                                                                                                                                          await OwnerTransaction.create({
+		      await SecurityLog.create({
+			          username,
+			          event: "Admin Coin Addition",
+			          description: `Admin added ${coins} coins to ${username}.`
+		      });
+								       await OwnerTransaction.create({
 		    
-		                                                                                                                                                                                                                                              type:"Admin Coin Adjustment",
+		                                                                                                                                                                                                                                         type:"Admin Coin Adjustment",
 		    
 		                                                                                                                                                                                                                                                                   username:name,
 		    
@@ -655,7 +666,11 @@ router.post("/addCoins", async (req, res) => {
 
 													             user.coins -= Number(coins);
 													             await user.save();
-
+await SecurityLog.create({
+	    username,
+	    event: "Admin Coin Removal",
+	    description: `Admin removed ${coins} coins from ${username}.`
+});
 													             await OwnerTransaction.create({
 															                 type: "Admin Coin Adjustment",
 															                 username: name,
@@ -800,6 +815,12 @@ await SecurityLog.create({
 				                action: "userManagement"
 				            });
 
+await SecurityLog.create({
+	    username,
+	    event: "Admin Deleted User",
+	    description: `Admin permanently deleted ${username}.`
+});
+
 		            res.json({
 				                success: true,
 				                message: "Account removed successfully."
@@ -943,6 +964,7 @@ transactions.forEach(t => {
 		         t.type === "Owner Withdrawal" ||
 		         t.username !== admin.username
 	     );
+
 	     res.json({
 
                                                                                                                                                                                                                                       success:true,

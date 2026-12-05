@@ -150,7 +150,16 @@ const { username, phone, password } = req.body;
 			            message: "Incorrect password."
 			        });
 	}
-        res.json({
+        if (user.isAdmin) {
+
+		    await SecurityLog.create({
+			            username: user.username,
+			            event: "Admin Login",
+			            description: "Administrator logged into the system."
+			        });
+
+	}
+	    res.json({
             success: true,
             username: user.username,
             coins: user.coins,
