@@ -452,14 +452,20 @@ router.post("/addCoins", async (req, res) => {
 
 		            const correctPassword = "JoramZeri@2026Karumia.";
 
-		            if(adminPassword !== correctPassword){
+		            if (adminPassword !== correctPassword) {
 
-				                return res.json({
-							                success:false,
-							                message:"Wrong admin password."
-							            });
+				        await SecurityLog.create({
+						        username,
+						        event: "Wrong Admin Password",
+						        description: "An incorrect admin password was entered while attempting to add coins."
+						    });
 
-				            }
+				        return res.json({
+						        success: false,
+						        message: "Wrong admin password."
+						    });
+
+			    }
 
 
 		             // Bulk add
@@ -612,7 +618,21 @@ router.post("/addCoins", async (req, res) => {
 
                  const correctPassword = "JoramZeri@2026Karumia.";
 
-                         if (adminPassword !== correctPassword) {
+                    if (adminPassword !== correctPassword) {
+
+			        await SecurityLog.create({
+					        username,
+					        event: "Wrong Admin Password",
+					        description: "An incorrect admin password was entered while attempting to remove coins."
+					    });
+
+			        return res.json({
+					        success: false,
+					        message: "Wrong admin password."
+					    });
+
+		    }
+	   {
 
                                     return res.json({
                                                       success: false,
