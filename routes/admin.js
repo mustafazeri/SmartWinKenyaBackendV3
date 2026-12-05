@@ -640,10 +640,10 @@ router.post("/addCoins", async (req, res) => {
                     if (adminPassword !== correctPassword) {
 
 			        await SecurityLog.create({
-					        username: admin.username,
-					        event: "Wrong Admin Password",
-					        description: "An incorrect admin password was entered while attempting to remove coins."
-					    });
+					    username: username || "Unknown",
+					    event: "Wrong Admin Password",
+					    description: "An incorrect admin password was entered while attempting to remove coins."
+				});
 
 			        return res.json({
 					        success: false,
@@ -651,12 +651,7 @@ router.post("/addCoins", async (req, res) => {
 					    });
 
 		    }
-	   {
-
-                                    return res.json({
-                                                      success: false,
-                                                                      message: "Wrong admin password."
-                                                                                 });
+	   
 
                                                                                          }if (Array.isArray(usernames) && usernames.length > 0) {
 
@@ -674,17 +669,12 @@ router.post("/addCoins", async (req, res) => {
 
 													             user.coins -= Number(coins);
 													             await user.save();
-									await SecurityLog.create({
-										    username: admin.username,
-										    event: "Admin Coin Removal",
-										    description: `Removed ${coins} coins from ${user.username}.`
-									});
-await SecurityLog.create({
-	    username,
-	    event: "Admin Coin Removal",
-	    description: `Admin removed ${coins} coins from ${username}.`
-});
-													             await OwnerTransaction.create({
+							await SecurityLog.create({
+								    username: user.username,
+								    event: "Admin Coin Removal",
+								    description: `Admin removed ${coins} coins from ${user.username}.`
+							});
+													     await OwnerTransaction.create({
 															                 type: "Admin Coin Adjustment",
 															                 username: name,
 															                 amount: Number(coins),
