@@ -8,6 +8,7 @@ const SecurityLog =
 const QuizResult = require("../models/QuizResult");
 const AdminNotification = require("../models/AdminNotification");
 const User = require("../models/User");
+const bcrypt = require("bcryptjs");
 const Payment = require("../models/Payment");
 const OwnerTransaction = require("../models/OwnerTransaction");
 const Withdrawal = require("../models/Withdrawal");
@@ -284,22 +285,25 @@ router.post("/withdraw/reject", async (req, res) => {
                                                                  adminPassword
                                                                          } = req.body;
 
-                                                                                const correctPassword = "JoramZeri@2026Karumia.";
+                                                                                const passwordOk = await bcrypt.compare(
+											    adminPassword,
+											    admin.password
+										);
 
-                                                                                        if (adminPassword !== correctPassword) {
+	    if (!passwordOk) {
 
-												    await SecurityLog.create({
-													            username: admin.username,
-													            event: "Wrong Admin Password",
-													            description: "An incorrect admin password was entered while attempting an owner withdrawal."
-													        });
+		        await SecurityLog.create({
+				        username: admin.username,
+				        event: "Wrong Admin Password",
+				        description: "An incorrect admin password was entered while attempting an owner withdrawal."
+				    });
 
-												    return res.json({
-													            success: false,
-													            message: "Wrong admin password."
-													        });
+		        return res.json({
+				        success: false,
+				        message: "Wrong admin password."
+				    });
 
-											}
+	    }
 
                                                                                                                                                                 const transactions = await OwnerTransaction.find();
 
@@ -464,22 +468,25 @@ router.post("/addCoins", async (req, res) => {
 				                adminPassword
 				            } = req.body;
 
-		            const correctPassword = "JoramZeri@2026Karumia.";
+		            const passwordOk = await bcrypt.compare(
+				        adminPassword,
+				        admin.password
+			    );
 
-		            if (adminPassword !== correctPassword) {
+		    if (!passwordOk) {
 
-				        await SecurityLog.create({
-						        username,
-						        event: "Wrong Admin Password",
-						        description: "An incorrect admin password was entered while attempting to add coins."
-						    });
+			        await SecurityLog.create({
+					        username: admin.username,
+					        event: "Wrong Admin Password",
+					        description: "An incorrect admin password was entered while attempting to add coins."
+					    });
 
-				        return res.json({
-						        success: false,
-						        message: "Wrong admin password."
-						    });
+			        return res.json({
+					        success: false,
+					        message: "Wrong admin password."
+					    });
 
-			    }
+		    }
 
 
 		             // Bulk add
@@ -635,22 +642,25 @@ router.post("/addCoins", async (req, res) => {
 
            const { username, usernames, coins, adminPassword } = req.body;
 
-                 const correctPassword = "JoramZeri@2026Karumia.";
+                 const passwordOk = await bcrypt.compare(
+			     adminPassword,
+			     admin.password
+		 );
 
-                    if (adminPassword !== correctPassword) {
+	   if (!passwordOk) {
 
-			        await SecurityLog.create({
-					    username: username || "Unknown",
-					    event: "Wrong Admin Password",
-					    description: "An incorrect admin password was entered while attempting to remove coins."
-				});
+		       await SecurityLog.create({
+			               username: admin.username,
+			               event: "Wrong Admin Password",
+			               description: "An incorrect admin password was entered while attempting to remove coins."
+			           });
 
-			        return res.json({
-					        success: false,
-					        message: "Wrong admin password."
-					    });
+		       return res.json({
+			               success: false,
+			               message: "Wrong admin password."
+			           });
 
-		    }
+	   }
 	   
 
                                                                                          if (Array.isArray(usernames) && usernames.length > 0) {
@@ -764,14 +774,19 @@ router.post("/deleteUser", async (req, res) => {
 
 		            const { username, adminPassword } = req.body;
 
-		            const correctPassword = "JoramZeri@2026Karumia.";
+		            const passwordOk = await bcrypt.compare(
+				        adminPassword,
+				        admin.password
+			    );
 
-		            if (adminPassword !== correctPassword) {
-				                return res.json({
-							                success: false,
-							                message: "Wrong admin password."
-							            });
-				            }
+		    if (!passwordOk) {
+
+			        return res.json({
+					        success: false,
+					        message: "Wrong admin password."
+					    });
+
+		    }
 
 		            const user = await User.findOne({ username });
 
@@ -1413,4 +1428,70 @@ router.get("/securityLog", async (req, res) => {
                                                         });
 
                                                          });
+router.post("/changeAdminPassword", async (req, res) => {
+
+	    try {
+
+		            const admin = await checkAdmin(req, res);
+
+		            if (!admin) return;
+
+		            const {
+				                currentPassword,
+				                newPassword
+				            } = req.body;
+
+		            const bcrypt = require("bcryptjs");
+
+		            const correct = await bcrypt.compare(
+				                currentPassword,
+				                admin.password
+				            );
+
+		            if (!correct) {
+
+				                return res.json({
+							                success: false,
+							                message: "Current password is incorrect."
+							            });
+
+				            }
+
+		            admin.password = await bcrypt.hash(
+				                newPassword,
+				                10
+				            );
+
+		            await admin.save();
+
+		            await SecurityLog.create({
+				                username: admin.username,
+				                event: "Admin Password Changed",
+				                description: "Administrator changed the admin password."
+				            });
+
+		            await AdminNotification.create({
+				                title: "🔑 Admin Password Changed",
+				                message: `${admin.username} changed the administrator password.`,
+				                type: "security",
+				                action: "admin"
+				            });
+
+		            res.json({
+				                success: true,
+				                message: "Admin password changed successfully."
+				            });
+
+		        } catch (err) {
+
+				        console.error(err);
+
+				        res.json({
+						            success: false,
+						            message: "Server error."
+						        });
+
+				    }
+
+});
 module.exports = router;
