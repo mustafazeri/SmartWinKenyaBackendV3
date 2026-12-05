@@ -71,11 +71,7 @@ const existingPhone = await User.findOne({ phone });
 
         await user.save();
 
-	    await SecurityLog.create({
-		        username: user.username,
-		        event: "New Registration",
-		        description: "New user account created."
-	    });
+
 
 	    res.json({
 		        success: true,
@@ -154,11 +150,6 @@ const { username, phone, password } = req.body;
 			            message: "Incorrect password."
 			        });
 	}
-await SecurityLog.create({
-	    username: user.username,
-	    event: "Successful Login",
-	    description: "User logged in successfully."
-});
         res.json({
             success: true,
             username: user.username,
