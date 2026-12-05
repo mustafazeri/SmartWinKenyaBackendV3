@@ -287,7 +287,7 @@ router.post("/withdraw/reject", async (req, res) => {
 
                                                                                 const passwordOk = await bcrypt.compare(
 											    adminPassword,
-											    admin.password
+											    admin.securityPassword
 										);
 
 	    if (!passwordOk) {
@@ -470,7 +470,7 @@ router.post("/addCoins", async (req, res) => {
 
 		            const passwordOk = await bcrypt.compare(
 				        adminPassword,
-				        admin.password
+				        admin.securityPassword
 			    );
 
 		    if (!passwordOk) {
@@ -644,7 +644,7 @@ router.post("/addCoins", async (req, res) => {
 
                  const passwordOk = await bcrypt.compare(
 			     adminPassword,
-			     admin.password
+			     admin.securityPassword
 		 );
 
 	   if (!passwordOk) {
@@ -776,7 +776,7 @@ router.post("/deleteUser", async (req, res) => {
 
 		            const passwordOk = await bcrypt.compare(
 				        adminPassword,
-				        admin.password
+				        admin.securityPassword
 			    );
 
 		    if (!passwordOk) {
@@ -1480,6 +1480,63 @@ router.post("/changeAdminPassword", async (req, res) => {
 		            res.json({
 				                success: true,
 				                message: "Admin password changed successfully."
+				            });
+
+		        } catch (err) {
+
+				        console.error(err);
+
+				        res.json({
+						            success: false,
+						            message: "Server error."
+						        });
+
+				    }
+
+});
+router.post("/changeSecurityPassword", async (req, res) => {
+
+	    try {
+
+		            const admin = await checkAdmin(req, res);
+
+		            if (!admin) return;
+
+		            const {
+				                currentPassword,
+				                newPassword
+				            } = req.body;
+
+		            const passwordOk = await bcrypt.compare(
+				                currentPassword,
+				                admin.securityPassword
+				            );
+
+		            if (!passwordOk) {
+
+				                return res.json({
+							                success: false,
+							                message: "Current security password is incorrect."
+							            });
+
+				            }
+
+		            admin.securityPassword = await bcrypt.hash(
+				                newPassword,
+				                10
+				            );
+
+		            await admin.save();
+
+		            await SecurityLog.create({
+				                username: admin.username,
+				                event: "Security Password Changed",
+				                description: "Administrator changed the security password."
+				            });
+
+		            res.json({
+				                success: true,
+				                message: "Security password changed successfully."
 				            });
 
 		        } catch (err) {

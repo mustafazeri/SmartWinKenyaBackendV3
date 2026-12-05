@@ -62,6 +62,10 @@ const userSchema = new mongoose.Schema({
 		            min: 0
 		        },
 
+	securityPassword: {
+		    type: String,
+		    default: null
+	},
 	    score: {
 		            type: Number,
 		            default: 0
