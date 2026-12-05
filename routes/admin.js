@@ -653,7 +653,7 @@ router.post("/addCoins", async (req, res) => {
 		    }
 	   
 
-                                                                                         }if (Array.isArray(usernames) && usernames.length > 0) {
+                                                                                         if (Array.isArray(usernames) && usernames.length > 0) {
 
 												     let updated = 0;
 												     let skipped = 0;
