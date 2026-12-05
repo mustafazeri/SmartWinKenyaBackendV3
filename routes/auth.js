@@ -139,11 +139,7 @@ const { username, phone, password } = req.body;
 
         if (!ok) {
 
-		    await SecurityLog.create({
-			            username: username,
-			            event: "Failed Login",
-			            description: "Incorrect password."
-			        });
+		
 
 		    return res.json({
 			            success: false,
@@ -338,11 +334,7 @@ if (user.phone !== phone) {
 	user.resetLockLevel = 0;
 		         
 	await user.save();
-		    await SecurityLog.create({
-			        username: user.username,
-			        event: "Password Reset",
-			        description: "Password was successfully reset."
-		    });
+		    
 
 		    await Notification.create({
 			        username: user.username,
