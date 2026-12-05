@@ -71,10 +71,16 @@ const existingPhone = await User.findOne({ phone });
 
         await user.save();
 
-        res.json({
-            success: true,
-            message: "Registration successful."
-        });
+	    await SecurityLog.create({
+		        username: user.username,
+		        event: "New Registration",
+		        description: "New user account created."
+	    });
+
+	    res.json({
+		        success: true,
+		        message: "Registration successful."
+	    });
 
     } catch (err) {
         console.error(err);
@@ -99,6 +105,13 @@ const { username, phone, password } = req.body;
 	    });
 
 	    if (!user) {
+
+		        await SecurityLog.create({
+				        username: username,
+				        event: "Failed Login",
+				        description: "User not found."
+				    });
+
 		        return res.json({
 				        success: false,
 				        message: "User not found."
@@ -109,7 +122,12 @@ const { username, phone, password } = req.body;
 
 		        if (!phone || user.phone !== phone) {
 
-				        return res.json({
+				        await SecurityLog.create({
+						    username: username,
+						    event: "Failed Login",
+						    description: "Incorrect phone number."
+					});
+				return res.json({
 						            success: false,
 						            message: "Incorrect phone number."
 						        });
@@ -124,12 +142,23 @@ const { username, phone, password } = req.body;
         );
 
         if (!ok) {
-            return res.json({
-                success: false,
-                message: "Incorrect password."
-            });
-        }
 
+		    await SecurityLog.create({
+			            username: username,
+			            event: "Failed Login",
+			            description: "Incorrect password."
+			        });
+
+		    return res.json({
+			            success: false,
+			            message: "Incorrect password."
+			        });
+	}
+await SecurityLog.create({
+	    username: user.username,
+	    event: "Successful Login",
+	    description: "User logged in successfully."
+});
         res.json({
             success: true,
             username: user.username,
