@@ -806,6 +806,12 @@ router.post("/deleteUser", async (req, res) => {
 
 		    if (!passwordOk) {
 
+			        await SecurityLog.create({
+					        username: admin.username,
+					        event: "Wrong Admin Password",
+					        description: "An incorrect admin password was entered while attempting to delete a user account."
+					    });
+
 			        return res.json({
 					        success: false,
 					        message: "Wrong admin password."
@@ -1475,12 +1481,18 @@ router.post("/changeAdminPassword", async (req, res) => {
 
 		            if (!correct) {
 
-				                return res.json({
-							                success: false,
-							                message: "Current password is incorrect."
-							            });
+				        await SecurityLog.create({
+						        username: admin.username,
+						        event: "Wrong Admin Password",
+						        description: "An incorrect current admin password was entered while attempting to change the admin password."
+						    });
 
-				            }
+				        return res.json({
+						        success: false,
+						        message: "Current password is incorrect."
+						    });
+
+			    }
 
 		            admin.password = await bcrypt.hash(
 				                newPassword,
@@ -1539,12 +1551,18 @@ router.post("/changeSecurityPassword", async (req, res) => {
 
 		            if (!passwordOk) {
 
-				                return res.json({
-							                success: false,
-							                message: "Current security password is incorrect."
-							            });
+				        await SecurityLog.create({
+						        username: admin.username,
+						        event: "Wrong Security Password",
+						        description: "An incorrect current security password was entered while attempting to change the security password."
+						    });
 
-				            }
+				        return res.json({
+						        success: false,
+						        message: "Current security password is incorrect."
+						    });
+
+			    }
 
 		            admin.securityPassword = await bcrypt.hash(
 				                newPassword,
