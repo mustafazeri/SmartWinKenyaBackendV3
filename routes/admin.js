@@ -38,6 +38,31 @@ async function checkAdmin(req, res) {
 
 	    return user;
 }
+router.get("/check", async (req, res) => {
+
+	    try {
+
+		            const admin = await checkAdmin(req, res);
+
+		            if (!admin) return;
+
+		            res.json({
+				                success: true,
+				                isAdmin: true
+				            });
+
+		        } catch (err) {
+
+				        console.error(err);
+
+				        res.json({
+						            success: false,
+						            isAdmin: false
+						        });
+
+				    }
+
+});
 
 // Dashboard statistics
 router.get("/stats", async (req, res) => {

@@ -75,7 +75,17 @@ const userSchema = new mongoose.Schema({
 		    default: null
 	},
 
-	    gamesPlayed: {
+	failedLoginAttempts: {
+		    type: Number,
+		    default: 0
+	},
+
+	accountLockedUntil: {
+		    type: Date,
+		    default: null
+	},
+	   
+	gamesPlayed: {
 		            type: Number,
 		            default: 0
 		        },

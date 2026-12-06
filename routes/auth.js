@@ -108,6 +108,8 @@ const { username, phone, password } = req.body;
 				        description: "User not found."
 				    });
 
+		    
+
 		        return res.json({
 				        success: false,
 				        message: "User not found."
@@ -131,6 +133,29 @@ const { username, phone, password } = req.body;
 				    }
 
 	    }
+	    if (
+		        user.accountLockedUntil &&
+		        user.accountLockedUntil > new Date()
+	    ) {
+
+		        return res.json({
+				        success: false,
+				        message: "Account is locked. Try again later."
+				    });
+
+	    }
+
+	    if (
+		        user.accountLockedUntil &&
+		        user.accountLockedUntil <= new Date()
+	    ) {
+
+		        user.failedLoginAttempts = 0;
+		        user.accountLockedUntil = null;
+
+		        await user.save();
+
+	    }
 
         const ok = await bcrypt.compare(
             password,
@@ -139,13 +164,36 @@ const { username, phone, password } = req.body;
 
         if (!ok) {
 
-		
+		    user.failedLoginAttempts += 1;
+
+		    if (user.failedLoginAttempts >= 3) {
+
+			            user.accountLockedUntil =
+				                new Date(Date.now() + 15 * 60 * 1000);
+
+			            await SecurityLog.create({
+					                username: user.username,
+					                event: "Account Locked",
+					                description: "Account locked after 3 failed login attempts."
+					            });
+
+			        }
+
+		    await user.save();
 
 		    return res.json({
 			            success: false,
-			            message: "Incorrect password."
+			            message:
+			                user.failedLoginAttempts >= 3
+			                    ? "Account locked for 15 minutes."
+			                    : "Incorrect password."
 			        });
+
 	}
+	    user.failedLoginAttempts = 0;
+	    user.accountLockedUntil = null;
+
+	    await user.save();
         if (user.isAdmin) {
 
 		    await SecurityLog.create({
@@ -155,6 +203,7 @@ const { username, phone, password } = req.body;
 			        });
 
 	}
+	    
 	    res.json({
             success: true,
             username: user.username,
