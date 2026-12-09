@@ -799,6 +799,16 @@ router.post("/deleteUser", async (req, res) => {
 
 		            const { username, adminPassword } = req.body;
 
+		    const admin = await User.findOne({
+			        username: req.headers.username
+		    });
+
+		    if (!admin || !admin.isAdmin) {
+			        return res.json({
+					        success: false,
+					        message: "Unauthorized."
+					    });
+		    }
 		            const passwordOk = await bcrypt.compare(
 				        adminPassword,
 				        admin.securityPassword
@@ -827,6 +837,14 @@ router.post("/deleteUser", async (req, res) => {
 							                message: "User not found."
 							            });
 				            }
+		    if (user.isAdmin) {
+
+			        return res.json({
+					        success: false,
+					        message: "Administrator accounts cannot be deleted."
+					    });
+
+		    }
 
 		            await Notification.deleteMany({
 				                username: username
