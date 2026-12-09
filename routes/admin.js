@@ -779,18 +779,17 @@ router.post("/addCoins", async (req, res) => {
 	   });
 
 
-                                                                                                                                                                                                                                                                                                                        } catch (err) {
+                                        
+ } catch (err) {
 
-                                                                                                                                                                                                                                                                                                                                  console.error(err);
+	     console.error("REMOVE COINS ERROR:", err);
 
-                                                                                                                                                                                                                                                                                                                                         res.json({
+	     res.json({
+		             success: false,
+		             message: err.message
+		         });
 
-                                                                                                                                                                                                                                                                                                                                                      success: false,
-
-                                                                                                                                                                                                                                                                                                                                                                     message: "Server error."
-
-                                                                                                                                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                                                                                                                                }
+ }
 
                                                                                                                                                                                                                                                                                                                                                                                  });
 router.post("/deleteUser", async (req, res) => {
