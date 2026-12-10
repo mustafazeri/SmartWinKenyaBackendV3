@@ -1137,11 +1137,13 @@ router.get("/businessAnalytics", async (req, res) => {
 
 				            }
 
-		            const transactions = await OwnerTransaction.find(dateFilter)
+
+		            const transactions = await OwnerTransaction.find({})
 		        .sort({ createdAt: -1 });
 
-		            const users = await User.find();
-		    const withdrawals = await Withdrawal.find(dateFilter);
+		    const users = await User.find();
+
+		    const withdrawals = await Withdrawal.find({});
 		    let totalDeposits = 0;
 		    let totalWithdrawals = 0;
 		    let totalStakes = 0;
@@ -1169,6 +1171,7 @@ let todayWithdrawals = 0
 		            transactions.forEach(t=>{
 
 				        const date = new Date(t.createdAt);
+				    const sameDay = date >= today;
 				    if (t.type === "Deposit")
 					        totalDeposits += t.amount;
 
