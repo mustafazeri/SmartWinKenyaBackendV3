@@ -667,6 +667,9 @@ router.post("/addCoins", async (req, res) => {
  router.post("/removeCoins", async (req, res) => {
 
    try {
+	   const admin = await checkAdmin(req, res);
+
+	   if (!admin) return;
 
            const { username, usernames, coins, adminPassword } = req.body;
 
