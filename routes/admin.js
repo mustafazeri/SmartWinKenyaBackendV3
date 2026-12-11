@@ -485,6 +485,9 @@ router.post("/withdraw/reject", async (req, res) => {
 router.post("/addCoins", async (req, res) => {
 
 	    try{
+		    const admin = await checkAdmin(req, res);
+
+		    if (!admin) return;
 
 		            const {
 				                username,
