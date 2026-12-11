@@ -1278,6 +1278,7 @@ let todayWithdrawals = 0
 			        todayIncome -
 			        todayWithdrawals -
 			        todayOwnerWithdrawals;
+		    const lifetimeProfit = profit;
 
 		    const profitMargin =
 			    todayIncome > 0
