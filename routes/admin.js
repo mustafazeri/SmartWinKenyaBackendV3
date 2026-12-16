@@ -1060,15 +1060,16 @@ transactions.forEach(t => {
 	         totalRewards,
 
 	         availableCash:
-	             totalDeposits +
-	             totalStakes -
-	             totalWithdrawals -
-	             totalOwnerWithdrawals,
+		         totalDeposits +
+		         totalStakes +
+		         totalAdminAdditions -
+		         totalWithdrawals -
+		         totalOwnerWithdrawals,
 
-	         profit:
-	             totalStakes +
-	             totalAdminRemovals -
-	             totalRewards,
+		     profit:
+		         totalStakes +
+		         totalAdminRemovals -
+		         totalRewards,
 
 	         transactions: visibleTransactions
 
@@ -1232,8 +1233,14 @@ let todayWithdrawals = 0
 
 						        if(date >= today){
 
-								            todayIncome += t.amount;
-
+								            if (
+										        t.type === "Deposit" ||
+										        t.type === "Game Stake" ||
+										        t.type === "Daily Challenge" ||
+										        t.type === "Admin Coin Addition"
+									    ) {
+										        todayIncome += t.amount;
+									    }
 								            if(
 										                    t.type === "Withdrawal" ||
 										                    t.description?.toLowerCase().includes("withdraw")
@@ -1248,17 +1255,21 @@ let todayWithdrawals = 0
 				    todayStakes += t.amount;
 				}
 
-							if (
-							    t.type === "Reward" ||
-							    t.type === "Game Reward" ||
-							    t.type === "Daily Challenge Reward"
-							) {
-							    todayRewards += t.amount;
-							}
+if (
+	    t.type === "Reward" ||
+	    t.type === "Game Reward" ||
+	    t.type === "Daily Challenge Reward"
+) {
+	    todayRewards += t.amount;
+}
 
-							if (t.type === "Admin Coin Removal") {
-							    todayAdminRemovals += t.amount;
-							}
+if (t.type === "Admin Coin Addition") {
+	    todayAdminAdditions += t.amount;
+}
+
+if (t.type === "Admin Coin Removal") {
+	    todayAdminRemovals += t.amount;
+}
 							}
 
 						        if(date >= week)
@@ -1306,10 +1317,12 @@ let todayWithdrawals = 0
 		            const mostActive =
 			                [...users].sort((a,b)=>b.gamesPlayed-a.gamesPlayed)[0];
 
+		    
+
 		    const availableCash =
 			        totalDeposits +
-			        totalStakes -
-			        totalRewards -
+			        totalStakes +
+			        totalAdminAdditions -
 			        totalWithdrawals -
 			        totalOwnerWithdrawals;
 
