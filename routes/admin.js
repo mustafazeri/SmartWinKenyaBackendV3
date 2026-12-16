@@ -545,13 +545,13 @@ router.post("/addCoins", async (req, res) => {
 		      });
 								       await OwnerTransaction.create({
 		    
-		                                                                                                                                                                                                                                         type:"Admin Coin Adjustment",
+		                                                                                                                                                                                                type: "Admin Coin Addition",
 		    
 		                                                                                                                                                                                                                                                                   username:name,
 		    
 		                                                                                                                                                                                                                                                                                      amount:Number(coins),
 		
-		                                                                                                                                                                                                                                                                                                           description:"Admin added coins",
+		                                                                                                                                                                                                                                                                                                           description: "Admin coin addition"
 		    
 		                                                                                                                                                                                                                                                                                                                               status:"Completed"
 		
@@ -595,15 +595,13 @@ router.post("/addCoins", async (req, res) => {
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           await OwnerTransaction.create({
 		    
-		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  type:"Admin Coin Adjustment",
+																																																																								   type: "Admin Coin Addition",
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 username:username,
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                amount:Number(coins),
 		    
-		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          description:"Admin added coins",
-		    
-		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     status:"Completed"
+		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          description: "Admin coin addition"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               status:"Completed"
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               });
 		    
@@ -716,10 +714,10 @@ router.post("/addCoins", async (req, res) => {
 								    description: `Admin removed ${coins} coins from ${user.username}.`
 							});
 													     await OwnerTransaction.create({
-															                 type: "Admin Coin Adjustment",
+														     type: "Admin Coin Removal",
 															                 username: name,
 															                 amount: Number(coins),
-															                 description: "Bulk owner balance adjustment",
+															                 description: "Admin coin removal"
 															                 status: "Completed"
 															             });
 
@@ -769,7 +767,7 @@ router.post("/addCoins", async (req, res) => {
 
 		       amount: Number(coins),
 
-		       description: "Owner balance adjustment",
+		       description: "Admin coin removal"
 
 		       status: "Completed"
 
@@ -1001,15 +999,19 @@ await SecurityLog.create({
 
 	     let totalStakes = 0;
                                                                                    let totalRewards = 0;
-	     let adminAdjustments = 0;
+	     let totalAdminAdditions = 0;
+	     let totalAdminRemovals = 0;
 
 
                                 
 
 transactions.forEach(t => {
 
-	    if (t.type === "Admin Coin Adjustment")
-		        adminAdjustments += t.amount;
+	    if (t.type === "Admin Coin Addition")
+		    totalAdminAdditions += t.amount;
+
+	if (t.type === "Admin Coin Removal")
+		    totalAdminRemovals += t.amount;
 
 	    if (t.type === "Deposit")
 		        totalDeposits += t.amount;
@@ -1045,27 +1047,27 @@ transactions.forEach(t => {
 
 	     res.json({
 
-                                                                                                                                                                                                                                      success:true,
+		     success:true,
 
-                                                                                                                                                                                                                                                   totalDeposits,
+		     totalDeposits,
 
-                                                                                                                                                                                                                                                               totalWithdrawals,
+		     totalWithdrawals,
 
-                                                                                                                                                                                                                                                                          totalStakes,
+		     totalOwnerWithdrawals,
 
-                                                                                                                                                                                                                                                                                       totalRewards,
+		     totalStakes,
 
-                                                                                                                                                                                                                                                                                                    availableCash:
+		     totalRewards,
+
+		     availableCash:
 		         totalDeposits +
 		         totalStakes -
 		         totalWithdrawals -
 		         totalOwnerWithdrawals,
-                                                                                                                                                                                                                                                                                                                              profit:
-		         totalDeposits +
-		         totalStakes -
-		         totalRewards -
-		         totalWithdrawals -
-		         totalOwnerWithdrawals,
+                                                                                                                                                                                                                                                                                                                        profit =
+		         totalStakes +
+		         totalAdminRemovals -
+		         totalRewards;
 
 		     transactions: visibleTransactions
                                                                                                                                                                                                                                                                                                                                                                    });
@@ -1165,7 +1167,10 @@ router.get("/businessAnalytics", async (req, res) => {
 		    let totalStakes = 0;
 		    let totalRewards = 0;
 		    let totalOwnerWithdrawals = 0;
-		    let adminAdjustments = 0;
+		    let totalAdminAdditions = 0;
+		    let totalAdminRemovals = 0;
+		    let totalAdminAdditions = 0;
+		    let totalAdminRemovals = 0;
 
 		            const today = new Date();
 		            today.setHours(0,0,0,0);
@@ -1180,7 +1185,9 @@ router.get("/businessAnalytics", async (req, res) => {
 		            let weekIncome = 0;
 		            let monthIncome = 0;
 let todayWithdrawals = 0
-		
+	let todayStakes = 0;
+		    let todayRewards = 0;
+		    let todayAdminRemovals = 0;
 		    let todayOwnerWithdrawals = 0;
 		            let deposits = {};
 
@@ -1215,8 +1222,11 @@ let todayWithdrawals = 0
 				    )
 					        totalRewards += t.amount;
 
-				    if (t.type === "Admin Coin Adjustment")
-					        adminAdjustments += t.amount;
+				    if (t.type === "Admin Coin Addition")
+					        totalAdminAdditions += t.amount;
+
+				    if (t.type === "Admin Coin Removal")
+					        totalAdminRemovals += t.amount;
 
 				        if(t.status === "Completed"){
 
@@ -1231,7 +1241,25 @@ let todayWithdrawals = 0
 										                    todayWithdrawals += t.amount;
 										                }
 
-								        }
+				if (
+							    t.type === "Game Stake" ||
+							    t.type === "Daily Challenge"
+				) {
+				    todayStakes += t.amount;
+				}
+
+							if (
+							    t.type === "Reward" ||
+							    t.type === "Game Reward" ||
+							    t.type === "Daily Challenge Reward"
+							) {
+							    todayRewards += t.amount;
+							}
+
+							if (t.type === "Admin Coin Removal") {
+							    todayAdminRemovals += t.amount;
+							}
+							}
 
 						        if(date >= week)
 							            weekIncome += t.amount;
@@ -1280,20 +1308,19 @@ let todayWithdrawals = 0
 
 		    const availableCash =
 			        totalDeposits +
-			        totalStakes +
-			        adminAdjustments -
+			        totalStakes -
+			        totalRewards -
 			        totalWithdrawals -
 			        totalOwnerWithdrawals;
 
 		    const profit =
-			        totalStakes -
-			        totalRewards +
-			        adminAdjustments -
-			        totalOwnerWithdrawals;
+			        totalStakes +
+			        totalAdminRemovals -
+			        totalRewards;
 		          const todayProfit =
-			        todayIncome -
-			        todayWithdrawals -
-			        todayOwnerWithdrawals;
+			        todayStakes +
+			        todayAdminRemovals -
+			        todayRewards;
 		    const lifetimeProfit = profit;
 
 		    const profitMargin =
@@ -1463,8 +1490,8 @@ router.get("/securityLog", async (req, res) => {
 
 						         await Notification.create({
 								             username: withdrawal.username,
-								             title: "Withdrawal Failed",
-								             message: "Your M-Pesa withdrawal could not be completed. Please try again later.",
+								             title: "❌ M-Pesa payout failed",
+								             message: "Your M-Pesa payout could not be completed. If coins were deducted, they will be returned or the request can be retried.",
 								             read: false
 								         });
 
