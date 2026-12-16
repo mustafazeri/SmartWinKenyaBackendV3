@@ -551,7 +551,7 @@ router.post("/addCoins", async (req, res) => {
 		    
 		                                                                                                                                                                                                                                                                                      amount:Number(coins),
 		
-		                                                                                                                                                                                                                                                                                                           description: "Admin coin addition"
+		                                                                                                                                                                                                                                                                                                           description: "Admin coin addition",
 		    
 		                                                                                                                                                                                                                                                                                                                               status:"Completed"
 		
@@ -601,7 +601,7 @@ router.post("/addCoins", async (req, res) => {
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                amount:Number(coins),
 		    
-		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          description: "Admin coin addition"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               status:"Completed"
+		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          description: "Admin coin addition",                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              status:"Completed"
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               });
 		    
@@ -717,7 +717,7 @@ router.post("/addCoins", async (req, res) => {
 														     type: "Admin Coin Removal",
 															                 username: name,
 															                 amount: Number(coins),
-															                 description: "Admin coin removal"
+															                 description: "Admin coin removal",
 															                 status: "Completed"
 															             });
 
@@ -767,7 +767,7 @@ router.post("/addCoins", async (req, res) => {
 
 		       amount: Number(coins),
 
-		       description: "Admin coin removal"
+		       description: "Admin coin removal",
 
 		       status: "Completed"
 
@@ -1047,33 +1047,34 @@ transactions.forEach(t => {
 
 	     res.json({
 
-		     success:true,
+	         success: true,
 
-		     totalDeposits,
+	         totalDeposits,
 
-		     totalWithdrawals,
+	         totalWithdrawals,
 
-		     totalOwnerWithdrawals,
+	         totalOwnerWithdrawals,
 
-		     totalStakes,
+	         totalStakes,
 
-		     totalRewards,
+	         totalRewards,
 
-		     availableCash:
-		         totalDeposits +
-		         totalStakes -
-		         totalWithdrawals -
-		         totalOwnerWithdrawals,
-                                                                                                                                                                                                                                                                                                                        profit =
-		         totalStakes +
-		         totalAdminRemovals -
-		         totalRewards;
+	         availableCash:
+	             totalDeposits +
+	             totalStakes -
+	             totalWithdrawals -
+	             totalOwnerWithdrawals,
 
-		     transactions: visibleTransactions
-                                                                                                                                                                                                                                                                                                                                                                   });
+	         profit:
+	             totalStakes +
+	             totalAdminRemovals -
+	             totalRewards,
 
+	         transactions: visibleTransactions
 
-                                                                                                                                                                                                                                                                                                                                                                       } catch(err){
+	     });
+
+} catch(err){
 
                                                                                                                                                                                                                                                                                                                                                                               console.error(err);
 
@@ -1169,8 +1170,7 @@ router.get("/businessAnalytics", async (req, res) => {
 		    let totalOwnerWithdrawals = 0;
 		    let totalAdminAdditions = 0;
 		    let totalAdminRemovals = 0;
-		    let totalAdminAdditions = 0;
-		    let totalAdminRemovals = 0;
+		
 
 		            const today = new Date();
 		            today.setHours(0,0,0,0);
