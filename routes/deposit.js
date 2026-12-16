@@ -13,7 +13,19 @@ router.post("/", async (req, res) => {
         message: "Username, phone and amount are required."
       });
     }
+if (!amount || Number(amount) < 50) {
+	    return res.json({
+		            success: false,
+		            message: "Minimum deposit amount is KSh 50."
+		        });
+}
 
+if (!/^254[17]\d{8}$/.test(phone)) {
+	    return res.json({
+		            success: false,
+		            message: "Invalid phone number."
+		        });
+}
     let phoneNumber = phone.trim();
 
     if (phoneNumber.startsWith("07")) {
