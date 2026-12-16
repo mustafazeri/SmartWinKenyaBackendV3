@@ -975,9 +975,15 @@ await SecurityLog.create({
 
 	     } else if (period === "month") {
 
+		         const monthAgo = new Date();
 
+		         monthAgo.setDate(
+				         monthAgo.getDate() - 30
+				     );
 
-		         dateFilter.createdAt = { $gte: monthAgo };
+		         dateFilter.createdAt = {
+				         $gte: monthAgo
+				     };
 
 	     }
 
@@ -1051,14 +1057,14 @@ transactions.forEach(t => {
 
                                                                                                                                                                                                                                                                                                     availableCash:
 		         totalDeposits +
-		         totalStakes +
-		         adminAdjustments -
+		         totalStakes -
 		         totalWithdrawals -
 		         totalOwnerWithdrawals,
                                                                                                                                                                                                                                                                                                                               profit:
+		         totalDeposits +
 		         totalStakes -
-		         totalRewards +
-		         adminAdjustments -
+		         totalRewards -
+		         totalWithdrawals -
 		         totalOwnerWithdrawals,
 
 		     transactions: visibleTransactions
