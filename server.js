@@ -7,6 +7,7 @@ const cors = require("cors");
 const Notification = require("./models/Notification");
 const adminNotificationsRoute =
 	    require("./routes/adminNotifications");
+const AdminNotification = require("./models/AdminNotification");
 const User = require("./models/User");
 const Payment = require("./models/Payment");
 const OwnerTransaction = require("./models/OwnerTransaction");
