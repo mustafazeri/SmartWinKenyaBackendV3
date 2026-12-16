@@ -1097,6 +1097,10 @@ transactions.forEach(t => {
 	    );
 
 
+	    const transactions = await OwnerTransaction.find({})
+	        .sort({ createdAt: -1 });
+
+
 	    const visibleTransactions = transactions.filter(
 		        t =>
 		        new Date(t.createdAt) >= oneMonthAgo &&
