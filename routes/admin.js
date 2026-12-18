@@ -1285,8 +1285,7 @@ let todayWithdrawals = 0
 								            if (
 										        t.type === "Deposit" ||
 										        t.type === "Game Stake" ||
-										        t.type === "Daily Challenge" ||
-										        t.type === "Admin Coin Addition"
+										        t.type === "Daily Challenge"
 									    ) {
 										        todayIncome += t.amount;
 									    }
@@ -1321,11 +1320,27 @@ if (t.type === "Admin Coin Removal") {
 }
 							}
 
-						        if(date >= week)
-							            weekIncome += t.amount;
+						        if (
+								    date >= week &&
+								    (
+									            t.type === "Deposit" ||
+									            t.type === "Game Stake" ||
+									            t.type === "Daily Challenge"
+									        )
+							) {
+								    weekIncome += t.amount;
+							}
 
-						        if(date >= month)
-							            monthIncome += t.amount;
+if (
+	    date >= month &&
+	    (
+		            t.type === "Deposit" ||
+		            t.type === "Game Stake" ||
+		            t.type === "Daily Challenge"
+		        )
+) {
+	    monthIncome += t.amount;
+}
 
 						        deposits[t.username] =
 							            (deposits[t.username] || 0) + t.amount;
