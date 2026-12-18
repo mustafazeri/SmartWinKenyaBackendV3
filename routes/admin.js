@@ -1236,6 +1236,7 @@ router.get("/businessAnalytics", async (req, res) => {
 let todayWithdrawals = 0
 	let todayStakes = 0;
 		    let todayRewards = 0;
+		    let todayAdminAdditions = 0;
 		    let todayAdminRemovals = 0;
 		    let todayOwnerWithdrawals = 0;
 		            let deposits = {};
