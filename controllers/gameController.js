@@ -305,7 +305,18 @@ exports.answerQuestion = async (req, res) => {
 				    user.gamesPlayed += 1;
 				    user.gamesLost += 1;
 				    await user.save();
+await Notification.create({
+	    username: user.username,
+	    title: game.mode === "daily"
+	        ? "🔥 Daily Challenge Completed"
+	        : "🎮 Game Finished",
 
+	    message: game.mode === "daily"
+	        ? "You attempted today's Daily Challenge but did not win this time. Try again tomorrow."
+	        : `You played a KSh ${game.stake} game and did not win this time. Better luck next game!`,
+
+	    read: false
+});
 				                await game.save();
 
 				                return res.json({
@@ -346,7 +357,18 @@ exports.answerQuestion = async (req, res) => {
 				    user.gamesWon += 1;
 
 				    await user.save();
+await Notification.create({
+	    username: user.username,
+	    title: game.mode === "daily"
+	        ? "🔥 Daily Challenge Completed"
+	        : "🎮 Game Finished",
 
+	    message: game.mode === "daily"
+	        ? `Congratulations! You completed today's Daily Challenge and won ${reward} coins.`
+	        : `You played a KSh ${game.stake} game and won ${reward} coins! Congratulations!`,
+
+	    read: false
+});
 				    await OwnerTransaction.create({
 					        type: game.mode === "daily"
 					            ? "Daily Challenge Reward"

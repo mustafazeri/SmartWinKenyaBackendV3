@@ -573,7 +573,12 @@ router.post("/addCoins", async (req, res) => {
 		                                                                                                                                                                                           user.coins += Number(coins);
 		    
 		                                                                                                                                                                                                          await user.save();
-		    
+		    await Notification.create({
+			        username: user.username,
+			        title: "🎁 Bonus Received",
+			        message: `Congratulations! You received a bonus of ${coins} coins from SmartWin Kenya.`,
+			        read: false
+		    });
 		      await SecurityLog.create({
 			          username: admin.username,
 			          event: "Admin Coin Addition",
@@ -629,7 +634,13 @@ router.post("/addCoins", async (req, res) => {
 		    
 		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  await user.save();
 		    
-		                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           await OwnerTransaction.create({
+		                                                                                                await Notification.create({
+															    username: user.username,
+															    title: "🎁 Bonus Received",
+															    message: `Congratulations! You received a bonus of ${coins} coins from SmartWin Kenya.`,
+															    read: false
+														});
+		    await OwnerTransaction.create({
 		    
 																																																																								   type: "Admin Coin Addition",
 		    
