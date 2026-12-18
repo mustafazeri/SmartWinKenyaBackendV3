@@ -336,7 +336,9 @@ router.post("/withdraw/reject", async (req, res) => {
 	    let totalWithdrawals = 0;
 	    let totalOwnerWithdrawals = 0;
 	    let totalStakes = 0;
-	    let adminAdjustments = 0;
+	    let totalAdminAdditions = 0;
+	    let totalAdminRemovals = 0;
+	    let totalRewards = 0;
 
 	    transactions.forEach(t => {
 
@@ -355,23 +357,57 @@ router.post("/withdraw/reject", async (req, res) => {
 				    )
 			            totalStakes += t.amount;
 
-		        if (t.type === "Admin Coin Adjustment")
-			            adminAdjustments += t.amount;
+		        if (t.type === "Admin Coin Addition")
+			        totalAdminAdditions += t.amount;
+
+		    if (t.type === "Admin Coin Removal")
+			        totalAdminRemovals += t.amount;
+
+		    if (
+			        t.type === "Reward" ||
+			        t.type === "Game Reward" ||
+			        t.type === "Daily Challenge Reward"
+		    )
+			        totalRewards += t.amount;
 
 	    });
 
 	    const availableCash =
 		        totalDeposits +
 		        totalStakes +
-		        adminAdjustments -
+		        totalAdminAdditions -
 		        totalWithdrawals -
 		        totalOwnerWithdrawals;
+
+	    const profit =
+		        totalStakes +
+		        totalAdminRemovals -
+		        totalRewards -
+		        totalOwnerWithdrawals;
+
+	    if (Number(amount) <= 0) {
+
+		        return res.json({
+				        success: false,
+				        message: "Invalid withdrawal amount."
+				    });
+
+	    }
 
 	    if (Number(amount) > availableCash) {
 
 		        return res.json({
 				        success: false,
 				        message: "Not enough available business cash."
+				    });
+
+	    }
+
+	    if (Number(amount) > profit) {
+
+		        return res.json({
+				        success: false,
+				        message: `Not enough profit available.\nAvailable Profit: KSh ${profit}`
 				    });
 
 	    }
