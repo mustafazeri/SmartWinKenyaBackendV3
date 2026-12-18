@@ -1391,14 +1391,13 @@ if (
 			        totalOwnerWithdrawals;
 
 		    const profit =
-	    totalStakes +
-	    totalAdminRemovals -
+	    totalStakes -
 	    totalRewards -
 	    totalOwnerWithdrawals;
 		          const todayProfit =
-	    todayStakes +
-	    todayAdminRemovals -
+	    todayIncome -
 	    todayRewards -
+	    todayWithdrawals -
 	    todayOwnerWithdrawals;
 		    const lifetimeProfit = profit;
 
