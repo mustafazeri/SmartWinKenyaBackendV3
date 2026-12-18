@@ -8,10 +8,18 @@ router.get("/:username", async (req, res) => {
 	    try {
 
 		            const notifications = await Notification.find({
-				                username: req.params.username
-				            }).sort({
-						                createdAt: -1
-						            });
+				        username: req.params.username
+			    }).sort({
+				        createdAt: -1
+			    });
+
+		    const unread = notifications.filter(n => !n.read);
+
+		    res.json({
+			        success: true,
+			        notifications,
+			        unreadCount: unread.length
+		    });
 
 		            res.json({
 				                success: true,
