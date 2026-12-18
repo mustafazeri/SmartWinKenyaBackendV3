@@ -1069,7 +1069,8 @@ transactions.forEach(t => {
 		     profit:
 		         totalStakes +
 		         totalAdminRemovals -
-		         totalRewards,
+		         totalRewards -
+		         totalOwnerWithdrawals,
 
 	         transactions: visibleTransactions
 
@@ -1327,13 +1328,15 @@ if (t.type === "Admin Coin Removal") {
 			        totalOwnerWithdrawals;
 
 		    const profit =
-			        totalStakes +
-			        totalAdminRemovals -
-			        totalRewards;
+	    totalStakes +
+	    totalAdminRemovals -
+	    totalRewards -
+	    totalOwnerWithdrawals;
 		          const todayProfit =
-			        todayStakes +
-			        todayAdminRemovals -
-			        todayRewards;
+	    todayStakes +
+	    todayAdminRemovals -
+	    todayRewards -
+	    todayOwnerWithdrawals;
 		    const lifetimeProfit = profit;
 
 		    const profitMargin =
