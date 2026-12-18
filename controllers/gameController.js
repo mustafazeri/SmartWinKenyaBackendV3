@@ -275,7 +275,8 @@ exports.answerQuestion = async (req, res) => {
 				    user.gamesPlayed += 1;
 				    user.gamesLost += 1;
 				    await user.save();
-wait Notification.create({
+
+await Notification.create({
 	    username: user.username,
 	    title: "🎮 Game Finished",
 	    message: `You lost your KSh ${game.stake} game. Better luck next time!`,
