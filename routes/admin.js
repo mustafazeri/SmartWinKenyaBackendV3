@@ -1219,6 +1219,7 @@ router.get("/businessAnalytics", async (req, res) => {
 		    let totalOwnerWithdrawals = 0;
 		    let totalAdminAdditions = 0;
 		    let totalAdminRemovals = 0;
+		    let totalIncome = 0;
 		
 
 		            const today = new Date();
@@ -1264,6 +1265,12 @@ let todayWithdrawals = 0
 					        t.type === "Daily Challenge"
 				    )
 					        totalStakes += t.amount;
+				    if (
+					        t.type === "Deposit" ||
+					        t.type === "Game Stake" ||
+					        t.type === "Daily Challenge"
+				    )
+					        totalIncome += t.amount;
 
 				    if (
 					        t.type === "Reward" ||
