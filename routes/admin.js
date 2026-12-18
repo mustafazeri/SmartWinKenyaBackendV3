@@ -1398,8 +1398,9 @@ if (
 			        totalOwnerWithdrawals;
 
 		    const profit =
-	    totalStakes -
+	    totalIncome -
 	    totalRewards -
+	    totalWithdrawals -
 	    totalOwnerWithdrawals;
 		          const todayProfit =
 	    todayIncome -
