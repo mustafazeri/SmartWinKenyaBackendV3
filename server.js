@@ -241,12 +241,6 @@ app.post("/callback", async (req, res) => {
 			                              action: "wallet"
 			                             });
 			    
-			                             await Notification.create({
-			                                  username: user.username,
-			                                        title: "🎁 Referral Bonus",
-			                                          message: "Congratulations! You received 20 bonus coins for using a referral code.",
-			                                               action: "wallet"
-			                                              });
 
 
                         console.log(
