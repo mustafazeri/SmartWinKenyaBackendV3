@@ -198,27 +198,34 @@ app.post("/callback", async (req, res) => {
                     if (referrer) {
 
                         referrer.coins += 20;
-                        user.coins += 20;
+			    user.coins += 20;
 
-                        await referrer.save();
+			    // Mark referral reward as paid immediately
+			     user.referralRewardPaid = true;
+			    
+			    // // Save immediately so it can never be rewarded twice
+			     await referrer.save();
+			     await user.save();
+			    
 			    await SecurityLog.create({
-				        username: user.username,
-				        event: "Deposit",
-				        description: `Deposited KSh ${payment.amount}.`
-			    });
-await Notification.create({
-	    username: referrer.username,
-	    title: "🎁 Referral Reward",
-	    message: `You earned 20 bonus coins because ${user.username} completed their first deposit.`,
-	    action: "wallet"
-});
-			    await Notification.create({
-				        username: user.username,
-				        title: "🎁 Referral Bonus",
-				        message: "Congratulations! You received 20 bonus coins for using a referral code.",
-				        action: "wallet"
-			    });
-                        user.referralRewardPaid = true;
+			        username: user.username,
+			           event: "Deposit",
+			              description: `Deposited KSh ${payment.amount}.`
+			              });
+			    
+			               await Notification.create({
+			                 username: referrer.username,
+			                  title: "🎁 Referral Reward",
+			                           message: `You earned 20 bonus coins because ${user.username} completed their first deposit.`,
+			                              action: "wallet"
+			                             });
+			    
+			                             await Notification.create({
+			                                  username: user.username,
+			                                        title: "🎁 Referral Bonus",
+			                                          message: "Congratulations! You received 20 bonus coins for using a referral code.",
+			                                               action: "wallet"
+			                                              });
 
 
                         console.log(
@@ -227,7 +234,6 @@ await Notification.create({
                     }
                 }
 
-                await user.save();
 console.log("✅ User saved successfully. Coins in database:", user.coins);
 		    await Notification.create({
 			        username: user.username,
