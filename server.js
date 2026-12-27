@@ -37,7 +37,6 @@ app.get("/wallet/:username", async (req, res) => {
 
 	    try {
 
-		            const User = require("./models/User");
 
 		            const user = await User.findOne({
 				                username: req.params.username
@@ -170,17 +169,26 @@ app.post("/callback", async (req, res) => {
             console.log("Receipt saved:", receipt);
 
             const user = await User.findOne({
-                username: payment.username
-            });
+		        username: payment.username
+	    });
 
+		console.log("Payment username:", payment.username);
 
-            if (user) {
+		if (!user) {
 
-                // 1 KSh = 1 Coin
-                user.coins += payment.amount;
+			    console.log("❌ USER NOT FOUND");
 
-                // First deposit referral reward
-                if (user.referredBy && !user.referralRewardPaid) {
+		} else {
+
+			    console.log("Coins BEFORE:", user.coins);
+
+			    // 1 KSh = 1 Coin
+			    user.coins += payment.amount;
+			
+			       console.log("Coins AFTER ADD:", user.coins);
+			
+			         // First deposit referral reward
+		              if (user.referredBy && !user.referralRewardPaid) {
 
                     const referrer = await User.findOne({
                         referralCode: user.referredBy
@@ -219,6 +227,7 @@ await Notification.create({
                 }
 
                 await user.save();
+console.log("✅ User saved successfully. Coins in database:", user.coins);
 		    await Notification.create({
 			        username: user.username,
 			        title: "Deposit Successful",
