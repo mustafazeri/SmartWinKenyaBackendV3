@@ -156,12 +156,14 @@ router.post("/withdraw/approve", async (req, res) => {
                 message: "Withdrawal not found."
             });
         }
-	    if (withdrawal.status === "Completed") {
+	    if (
+		        withdrawal.status === "Processing" ||
+		        withdrawal.status === "Completed"
+	    ) {
 		        return res.json({
 				        success: false,
-				        message: "This withdrawal has already been approved."
+				        message: "This withdrawal has already been processed."
 				    });
-	    
 	    }
 	    const auth = Buffer.from(
 		        process.env.CONSUMER_KEY + ":" +
@@ -266,7 +268,13 @@ router.post("/withdraw/reject", async (req, res) => {
         });
 
         if (user) {
-            user.coins += withdrawal.coins;
+          if (withdrawal.status === "Rejected") {
+		      return res.json({
+			              success: false,
+			              message: "Withdrawal already refunded."
+			          });
+	  }
+		user.coins += withdrawal.coins;
             await user.save();
         }
 
