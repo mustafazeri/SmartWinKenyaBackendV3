@@ -15,16 +15,11 @@ router.get("/:username", async (req, res) => {
 
 		    const unread = notifications.filter(n => !n.read);
 
-		    res.json({
+		    return res.json({
 			        success: true,
 			        notifications,
 			        unreadCount: unread.length
 		    });
-
-		            res.json({
-				                success: true,
-				                notifications
-				            });
 
 		        } catch (err) {
 
