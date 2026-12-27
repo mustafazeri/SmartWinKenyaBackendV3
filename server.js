@@ -159,10 +159,22 @@ app.post("/callback", async (req, res) => {
                 }
             });
 
-            payment.status = "Completed";
-            payment.mpesaReceipt = receipt;
+            // Ignore duplicate successful callbacks
+		if (payment.status === "Completed") {
 
-            await payment.save();
+			    console.log("⚠️ Duplicate successful callback ignored.");
+
+			    return res.json({
+				            ResultCode: 0,
+				            ResultDesc: "Already processed"
+				        });
+
+		}
+
+		payment.status = "Completed";
+		payment.mpesaReceipt = receipt;
+
+		await payment.save();
 		await OwnerTransaction.create({
 
 			    type: "Deposit",
