@@ -232,12 +232,14 @@ const receiverPhone = withdrawal.phone.startsWith("07")
 	    });
 
     } catch (err) {
-        console.error(err);
 
-        res.json({
-            success: false,
-            message: "Server error."
-        });
+	        console.error("WITHDRAW APPROVE ERROR:", err.response?.data || err.message);
+
+	        res.json({
+			        success: false,
+			        message: err.response?.data || err.message
+			    });
+
     }
 });
 // Reject withdrawal
