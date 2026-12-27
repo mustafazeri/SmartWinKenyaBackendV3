@@ -273,15 +273,23 @@ app.post("/callback", async (req, res) => {
 
         } else {
 
-		    payment.status = "Failed";
-		    await payment.save();
-
-		    await Notification.create({
-			            username: payment.username,
-			            title: "❌ Deposit Failed",
-			            message: "Your M-Pesa deposit was not completed. Please try again.",
-			            read: false
-			        });
+		    // Ignore duplicate callbacks after a successful payment
+		if (payment.status === "Completed") {
+		   return res.json({
+		        ResultCode: 0,
+		                  ResultDesc: "Accepted"
+		                      });
+	                    }
+		
+		                    payment.status = "Failed";
+		                    await payment.save();
+		
+		                     await Notification.create({
+		                           username: payment.username,
+		                             title: "❌ Deposit Failed",
+		                                   message: "Your M-Pesa deposit was not completed. Please try again.",
+		                                        read: false
+		                                       });
 
 		    await AdminNotification.create({
 			            title: "❌ Deposit Failed",
