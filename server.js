@@ -181,6 +181,11 @@ app.post("/callback", async (req, res) => {
             const user = await User.findOne({
 		        username: payment.username
 	    });
+		console.log("CALLBACK DB USER:", {
+			    username: user.username,
+			    coins: user.coins,
+			    id: user._id
+		});
 
 		console.log("Payment username:", payment.username);
 
@@ -215,6 +220,13 @@ app.post("/callback", async (req, res) => {
 			    // // Save immediately so it can never be rewarded twice
 			     await referrer.save();
 			     await user.save();
+			    const verifyUser = await User.findById(user._id);
+
+			    console.log("AFTER SAVE VERIFY:", {
+				        username: verifyUser.username,
+				        coins: verifyUser.coins,
+				        id: verifyUser._id
+			    });
 			    
 			    await SecurityLog.create({
 			        username: user.username,
