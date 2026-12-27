@@ -212,7 +212,7 @@ app.post("/callback", async (req, res) => {
                     if (referrer) {
 
                         referrer.coins += 20;
-			    user.coins += 20;
+		
 
 			    // Mark referral reward as paid immediately
 			     user.referralRewardPaid = true;
@@ -255,7 +255,10 @@ app.post("/callback", async (req, res) => {
                     }
                 }
 
-console.log("✅ User saved successfully. Coins in database:", user.coins);
+// Always save deposit coins
+			 await user.save();
+			
+			 console.log("✅ User saved successfully. Coins in database:", user.coins);
 		    await Notification.create({
 			        username: user.username,
 			        title: "Deposit Successful",
