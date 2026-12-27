@@ -38,10 +38,19 @@ app.get("/wallet/:username", async (req, res) => {
 
 	    try {
 
+const user = await User.findOne({
+	    username: req.params.username
+});
+		            
+		    console.log("WALLET REQUEST:", req.params.username);
 
-		            const user = await User.findOne({
-				                username: req.params.username
-				            });
+		    if (user) {
+			        console.log("WALLET DB USER:", {
+					        username: user.username,
+					        coins: user.coins,
+					        id: user._id
+					    });
+		    }
 
 		            if (!user) {
 				                return res.json({
