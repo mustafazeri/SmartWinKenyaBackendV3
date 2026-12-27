@@ -8,6 +8,7 @@ const Notification = require("./models/Notification");
 const adminNotificationsRoute =
 	    require("./routes/adminNotifications");
 const AdminNotification = require("./models/AdminNotification");
+const SecurityLog = require("./models/SecurityLog");
 const User = require("./models/User");
 const Payment = require("./models/Payment");
 const OwnerTransaction = require("./models/OwnerTransaction");
