@@ -208,6 +208,12 @@ const receiverPhone = withdrawal.phone.startsWith("07")
 				    }
 	    );
 	    console.log("B2C RESPONSE:", b2cResponse.data);
+	   // Save Safaricom conversation IDs
+	    withdrawal.conversationID = b2cResponse.data.ConversationID;
+	    withdrawal.originatorConversationID =
+		        b2cResponse.data.OriginatorConversationID;
+
+	    await withdrawal.save();
 	    if (b2cResponse.data.ResponseCode !== "0") {
 		        return res.json({
 				        success: false,
@@ -1554,8 +1560,8 @@ router.get("/securityLog", async (req, res) => {
 				         console.log("B2C PAYMENT SUCCESS");
 
 				         const withdrawal = await Withdrawal.findOne({
-						         status: "Processing"
-						     }).sort({ createdAt: -1 });
+						     conversationID: result.ConversationID
+					 });
 
 				         if (withdrawal) {
 
@@ -1576,14 +1582,21 @@ router.get("/securityLog", async (req, res) => {
 				         console.log("B2C PAYMENT FAILED");
 
 				         const withdrawal = await Withdrawal.findOne({
-						         status: "Processing"
-						     }).sort({ createdAt: -1 });
+						     conversationID: result.ConversationID
+					 });
 
 				         if (withdrawal) {
 
 						         withdrawal.status = "Failed";
 						         await withdrawal.save();
+const user = await User.findOne({
+	    username: withdrawal.username
+});
 
+						 if (user) {
+							     user.coins += withdrawal.coins;
+							     await user.save();
+						 }
 						         await Notification.create({
 								             username: withdrawal.username,
 								             title: "❌ M-Pesa payout failed",
