@@ -19,7 +19,8 @@ const gameRoutes = require("./routes/game");
 const aiRoutes = require("./routes/ai");
 const depositRoutes = require("./routes/deposit");
 const withdrawRoutes = require("./routes/withdraw");
-
+const refundExpiredWithdrawals =
+	require("./services/withdrawalRefundService");
 const app = express();
 
 app.use(cors());
@@ -397,14 +398,26 @@ app.get("/payment-status/:checkoutRequestID", async (req, res) => {
 });
 
     app.listen(PORT, () => {
-        console.log(`🚀 Server running on port ${PORT}`);
-	    checkQuestionBank();
 
-	    setInterval(() => {
+	        console.log(`🚀 Server running on port ${PORT}`);
 
-		        checkQuestionBank();
+	        checkQuestionBank();
+	        refundExpiredWithdrawals();
 
-	    }, 1000 * 60 * 10);
+	     //   Check question bank every 10 minutes
+	        setInterval(() => {
+
+			        checkQuestionBank();
+
+			    }, 1000 * 60 * 10);
+
+	      //  Check expired withdrawals every 10 minutes
+	        setInterval(() => {
+
+			        refundExpiredWithdrawals();
+
+			    }, 1000 * 60 * 10);
+
     });
 
 })

@@ -12,6 +12,8 @@ const bcrypt = require("bcryptjs");
 const Payment = require("../models/Payment");
 const OwnerTransaction = require("../models/OwnerTransaction");
 const Withdrawal = require("../models/Withdrawal");
+
+
 async function checkAdmin(req, res) {
 
 	    const username = req.headers.username;
@@ -310,6 +312,60 @@ router.post("/withdraw/reject", async (req, res) => {
         });
 
     }
+});
+router.post("/withdraw/retry", async (req, res) => {
+
+	    try {
+
+		            const admin = await checkAdmin(req, res);
+
+		            if (!admin) return;
+
+		            const { id } = req.body;
+
+		            const withdrawal = await Withdrawal.findById(id);
+
+		            if (!withdrawal) {
+
+				                return res.json({
+							                success: false,
+							                message: "Withdrawal not found."
+							            });
+
+				            }
+
+		            if (
+				                withdrawal.status !== "Failed" &&
+				                withdrawal.status !== "Refunded"
+				            ) {
+
+				                return res.json({
+							                success: false,
+							                message: "Only failed or refunded withdrawals can be retried."
+							            });
+
+				            }
+
+		            withdrawal.status = "Pending";
+
+		            await withdrawal.save();
+
+		            res.json({
+				                success: true,
+				                message: "Withdrawal has been returned to Pending. You can now approve it again."
+				            });
+
+		        } catch (err) {
+
+				        console.error(err);
+
+				        res.json({
+						            success: false,
+						            message: "Server error."
+						        });
+
+				    }
+
 });
 // Owner Withdraw
  router.post("/ownerWithdraw", async (req, res) => {

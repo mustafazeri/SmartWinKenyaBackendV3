@@ -23,9 +23,24 @@ const withdrawalSchema = new mongoose.Schema({
     },
 
     status: {
-        type: String,
-        default: "Pending"
-    }
+	        type: String,
+	        default: "Pending"
+    },
+
+	conversationID: {
+		    type: String,
+		    default: ""
+	},
+
+	originatorConversationID: {
+		    type: String,
+		    default: ""
+	},
+
+	retried: {
+		    type: Boolean,
+		    default: false
+	}
 
 }, {
     timestamps: true
