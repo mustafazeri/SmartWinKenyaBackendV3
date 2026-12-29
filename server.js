@@ -99,7 +99,17 @@ app.get("/mpesa/history/:username", async (req, res) => {
 				        $gte: thirtyDaysAgo
 				    }
 	    }).sort({ createdAt: -1 });
+console.log("PAYMENTS FOUND:", payments.length);
 
+	    payments.forEach(p => {
+		        console.log({
+				        id: p._id,
+				        checkoutRequestID: p.checkoutRequestID,
+				        status: p.status,
+				        amount: p.amount,
+				        createdAt: p.createdAt
+				    });
+	    });
         res.json({
             success: true,
             payments
