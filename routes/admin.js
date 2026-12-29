@@ -216,6 +216,7 @@ const receiverPhone = withdrawal.phone.startsWith("07")
 		        b2cResponse.data.OriginatorConversationID;
 
 	    await withdrawal.save();
+	
 	    if (b2cResponse.data.ResponseCode !== "0") {
 		        return res.json({
 				        success: false,
@@ -1638,32 +1639,21 @@ router.get("/securityLog", async (req, res) => {
 				         console.log("B2C PAYMENT FAILED");
 
 				         const withdrawal = await Withdrawal.findOne({
-						     conversationID: result.ConversationID
-					 });
+						         conversationID: result.ConversationID
+						     });
 
 				         if (withdrawal) {
 
 						         withdrawal.status = "Failed";
 						         await withdrawal.save();
-const user = await User.findOne({
-	    username: withdrawal.username
-});
 
-						 if (user) {
-							     user.coins += withdrawal.coins;
-							     await user.save();
-						 }
-						         await Notification.create({
-								             username: withdrawal.username,
-								             title: "❌ M-Pesa payout failed",
-								             message: "Your M-Pesa payout could not be completed. If coins were deducted, they will be returned or the request can be retried.",
-								             read: false
-								         });
+						         console.log(
+								             "Withdrawal marked as Failed. Waiting for admin retry or 48-hour refund."
+								         );
 
 						     }
 
 			     }
-
 		         } catch (err) {
 
 				         console.error(err);
