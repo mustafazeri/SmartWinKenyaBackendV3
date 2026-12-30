@@ -1,0 +1,60 @@
+require("dotenv").config();
+
+const mongoose = require("mongoose");
+
+const User = require("./models/User");
+const Payment = require("./models/Payment");
+const Withdrawal = require("./models/Withdrawal");
+const Notification = require("./models/Notification");
+const AdminNotification = require("./models/AdminNotification");
+const OwnerTransaction = require("./models/OwnerTransaction");
+const OwnerWallet = require("./models/OwnerWallet");
+const GameSession = require("./models/GameSession");
+const QuizResult = require("./models/QuizResult");
+const SecurityLog = require("./models/SecurityLog");
+
+mongoose.connect(process.env.MONGODB_URI)
+.then(async () => {
+
+    console.log("✅ Connected to MongoDB");
+        console.log("Cleaning production test data...");
+
+	    // Keep only the production admin account
+	    const userResult = await User.deleteMany({
+	        username: { $ne: "testuser" }
+		});
+
+			        const paymentResult = await Payment.deleteMany({});
+				    const withdrawalResult = await Withdrawal.deleteMany({});
+				        const notificationResult = await Notification.deleteMany({});
+					    const adminNotificationResult = await AdminNotification.deleteMany({});
+					        const ownerTransactionResult = await OwnerTransaction.deleteMany({});
+						    const ownerWalletResult = await OwnerWallet.deleteMany({});
+						        const gameSessionResult = await GameSession.deleteMany({});
+							    const quizResultResult = await QuizResult.deleteMany({});
+							        const securityLogResult = await SecurityLog.deleteMany({});
+
+								    console.log("=================================");
+								        console.log("Production reset completed");
+									    console.log("=================================");
+									        console.log("Users removed:", userResult.deletedCount);
+										    console.log("Payments removed:", paymentResult.deletedCount);
+										        console.log("Withdrawals removed:", withdrawalResult.deletedCount);
+											    console.log("Notifications removed:", notificationResult.deletedCount);
+											        console.log("Admin notifications removed:", adminNotificationResult.deletedCount);
+												    console.log("Owner transactions removed:", ownerTransactionResult.deletedCount);
+												        console.log("Owner wallets removed:", ownerWalletResult.deletedCount);
+													    console.log("Game sessions removed:", gameSessionResult.deletedCount);
+													        console.log("Quiz results removed:", quizResultResult.deletedCount);
+														    console.log("Security logs removed:", securityLogResult.deletedCount);
+
+														        console.log("✅ Question bank preserved.");
+															    console.log("✅ Admin account preserved.");
+
+															        process.exit(0);
+
+																})
+																.catch(err => {
+																    console.error(err);
+																        process.exit(1);
+																	});

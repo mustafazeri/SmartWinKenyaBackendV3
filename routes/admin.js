@@ -1814,43 +1814,4 @@ router.post("/changeSecurityPassword", async (req, res) => {
 				    }
 
 });
-router.post("/resetProductionData", async (req, res) => {
-
-	    try {
-
-		            const admin = await checkAdmin(req, res);
-
-		            if (!admin) return;
-
-		            await User.deleteMany({
-				                username: { $ne: "testuser" }
-				            });
-
-		            await Payment.deleteMany({});
-		            await Withdrawal.deleteMany({});
-		            await Notification.deleteMany({});
-		            await AdminNotification.deleteMany({});
-		            await OwnerTransaction.deleteMany({});
-		            await OwnerWallet.deleteMany({});
-		            await GameSession.deleteMany({});
-		            await QuizResult.deleteMany({});
-		            await SecurityLog.deleteMany({});
-
-		            res.json({
-				                success: true,
-				                message: "Production data reset successfully."
-				            });
-
-		        } catch (err) {
-
-				        console.error(err);
-
-				        res.json({
-						            success: false,
-						            message: "Reset failed."
-						        });
-
-				    }
-
-});
 module.exports = router;
